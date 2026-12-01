@@ -6,7 +6,7 @@ interface GeminiPanelProps {
   externalPrompt?: string;
 }
 
-const MODELS = ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"];
+const MODELS = ["gemini-flash-latest", "gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-3.1-pro-preview"];
 
 export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, externalPrompt }) => {
   const envKey = (process.env.GEMINI_API_KEY || process.env.API_KEY || "").trim();

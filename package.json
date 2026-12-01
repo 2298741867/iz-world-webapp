@@ -11,11 +11,14 @@
     "agent:monitor:watch": "node agents/monitor-agent.mjs --interval 60",
     "agent:update": "node agents/update-agent.mjs --once --deploy",
     "agent:update:watch": "node agents/update-agent.mjs --watch --interval 120 --deploy",
+    "agent:genkit:test": "node agents/test-genkit.mjs",
     "tunnel": "node agents/tunnel-server.mjs"
   },
   "dependencies": {
+    "@genkit-ai/googleai": "^1.28.0",
     "@google/genai": "^1.52.0",
     "firebase": "^13.4.0",
+    "genkit": "^1.44.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
