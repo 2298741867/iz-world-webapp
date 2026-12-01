@@ -483,3 +483,159 @@ th {
   font-weight: 600;
   margin-bottom: 4px;
 }
+
+/* Accessible Anchored Popover Tooltips (Modern Web Guidance) */
+.tooltip-wrap {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.tooltip-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 2px 7px;
+  margin-left: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.14);
+  color: #bae6fd;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  --interest-delay-start: 0.2s;
+  interest-delay-start: var(--interest-delay-start);
+  --interest-delay-end: 0.15s;
+  interest-delay-end: var(--interest-delay-end);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.tooltip-trigger:hover,
+.tooltip-trigger:focus-visible,
+.tooltip-trigger:is(:interest-source, .interest-source) {
+  background: rgba(56, 189, 248, 0.28);
+  border-color: #38bdf8;
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.tooltip-group:has([interestfor]:is(:interest-source, .interest-source)) [interestfor] {
+  --interest-delay-start: 0s;
+}
+
+/* Hide popovers before polyfill loads on browsers lacking :popover-open */
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+/* Base (closed/exit) state — uses anchor() on inset properties so @oddbird/css-anchor-positioning works */
+.anchored-tooltip {
+  position: fixed;
+  inset: auto;
+  bottom: anchor(top);
+  left: anchor(center);
+  translate: -50% 0;
+  margin: 0 0 10px 0;
+  position-try-fallbacks: flip-block;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  overflow: visible;
+  max-width: min(320px, 90vw);
+  z-index: 1000;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anchored-tooltip {
+    transform: translateY(4px) scale(0.96);
+  }
+}
+
+.anchored-tooltip:is(:popover-open, .\:popover-open):where(:not([data-closing])) {
+  display: block;
+  opacity: 1;
+}
+
+@starting-style {
+  .anchored-tooltip:is(:popover-open, .\:popover-open):where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anchored-tooltip:is(:popover-open, .\:popover-open):where(:not([data-closing])) {
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    .anchored-tooltip:is(:popover-open, .\:popover-open):where(:not([data-closing])) {
+      transform: translateY(4px) scale(0.96);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anchored-tooltip {
+    transition-duration: 0.1s;
+  }
+}
+
+.anchored-tooltip-body {
+  position: relative;
+  background: #0f1629;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.anchored-tooltip-inner {
+  max-block-size: calc(45dvb - 2rem);
+  overflow-block: auto;
+}
+
+/* Progressive enhancement: Anchored Container Queries for flip-aware arrow */
+@supports (container-type: anchored) {
+  .anchored-tooltip {
+    container-type: anchored;
+  }
+
+  .anchored-tooltip-body::before {
+    content: "▼" / "";
+    position: absolute;
+    inset-block-end: -11px;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    font-size: 11px;
+    line-height: 1;
+    color: #38bdf8;
+    pointer-events: none;
+  }
+
+  @container anchored(fallback: flip-block) {
+    .anchored-tooltip-body {
+      margin-block-start: 10px;
+    }
+
+    .anchored-tooltip-body::before {
+      content: "▲" / "";
+      inset-block-start: -11px;
+      inset-block-end: auto;
+    }
+  }
+}

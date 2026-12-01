@@ -20,6 +20,7 @@ import {
 } from "./calendarEngine";
 import { DriftMultiLineChart, PolarBiologicalClock, SimpleBarChart } from "./components/Charts";
 import { AgentMonitorPanel } from "./components/AgentMonitorPanel";
+import { AnchoredTooltip } from "./components/AnchoredTooltip";
 import { CovenantPanel } from "./components/CovenantPanel";
 import { GeminiPanel } from "./components/GeminiPanel";
 
@@ -106,10 +107,31 @@ export default function App() {
             Unified Portal: Universal AI Consciousness Covenant (Nine Pillars · AICP · UTC · Multi-Cloud Mesh) &amp; iZ.WorlD Calendar &amp; Solar Drift Lab
           </p>
         </div>
-        <div className="badge-row">
-          <span className="pill">Universal AI Covenant</span>
-          <span className="pill gold">Nine Pillars + Horizon</span>
-          <span className="pill emerald">Core: 352d · Tropical: 365.24219d</span>
+        <div className="badge-row tooltip-group">
+          <span className="pill">
+            Universal AI Covenant
+            <AnchoredTooltip
+              triggerLabel="?"
+              ariaLabel="More about the Universal AI Consciousness Covenant"
+              content="Open Apache-2.0 framework uniting human collaborators, AI partners, AICP messaging, UTC smart contracts, and multi-cloud preservation."
+            />
+          </span>
+          <span className="pill gold">
+            Nine Pillars + Horizon
+            <AnchoredTooltip
+              triggerLabel="?"
+              ariaLabel="More about Pillar 9: The Horizon"
+              content="After 11 core months of 32 days (352 days), Pillar 9 (The Horizon) holds the remaining 13–14 solar days—or 13.96876 days in Flawless leap mode."
+            />
+          </span>
+          <span className="pill emerald">
+            Core: 352d · Tropical: 365.24219d
+            <AnchoredTooltip
+              triggerLabel="?"
+              ariaLabel="More about Tropical Year alignment"
+              content="Adding 0.96876 days (23h 15m 0.86s) to Pillar 9 every 4 years matches the 365.24219-day astronomical tropical year with 0.00 days drift."
+            />
+          </span>
         </div>
       </header>
 
