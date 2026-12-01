@@ -7,7 +7,6 @@
 const ownedExpandedTriggers = new WeakSet<Element>();
 let initialized = false;
 let toggleListenerBound = false;
-let supportsDisplayTransitionCache: boolean | undefined;
 
 function normalizeText(value: string | null | undefined): string {
   return (value ?? "").replace(/\s+/g, " ").trim();
@@ -123,29 +122,6 @@ export function wireInterestHints(root: ParentNode = document): void {
   });
 }
 
-export function canTransitionDisplay(): boolean {
-  if (supportsDisplayTransitionCache !== undefined) return supportsDisplayTransitionCache;
-  if (
-    typeof window === "undefined" ||
-    !window.CSS?.supports?.("transition-behavior", "allow-discrete") ||
-    !document.body
-  ) {
-    return false;
-  }
-  const probe = document.createElement("div");
-  probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
-  document.body.appendChild(probe);
-  getComputedStyle(probe).display;
-  probe.style.display = "none";
-  supportsDisplayTransitionCache = getComputedStyle(probe).display === "block";
-  probe.remove();
-  return supportsDisplayTransitionCache;
-}
-
-export function supportsTopLayerExit(): boolean {
-  return typeof window !== "undefined" && Boolean(window.CSS?.supports?.("overlay", "auto")) && canTransitionDisplay();
-}
-
 export function initTooltipEnhancements(): void {
   if (initialized || typeof window === "undefined" || typeof document === "undefined") return;
   initialized = true;
@@ -153,7 +129,7 @@ export function initTooltipEnhancements(): void {
   // 1. Wire explicit ARIA upfront before any polyfill executes
   wireInterestHints(document);
 
-  // 2. Conditionally load Popover API polyfill ONLY when native support is missing
+  // 2. Popover API became Baseline on 2025-01-27 (> Baseline 2024), so lazy-load polyfill only when missing
   if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
     void import("@oddbird/popover-polyfill");
   } else {
@@ -180,13 +156,8 @@ export function initTooltipEnhancements(): void {
     }
   }
 
-  // 4. Conditionally load Interest Invoker polyfill ONLY when native interestForElement is missing
+  // 4. Interest Invokers are Limited availability — lazy-load polyfill only when missing
   if (!("interestForElement" in HTMLButtonElement.prototype)) {
     void import("interestfor");
-  }
-
-  // 5. Conditionally load CSS Anchor Positioning polyfill ONLY when anchor-name is unsupported
-  if (!window.CSS?.supports?.("anchor-name: --a")) {
-    void import("@oddbird/css-anchor-positioning");
   }
 }

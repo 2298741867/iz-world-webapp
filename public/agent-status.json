@@ -3,42 +3,340 @@
   "siteUrl": "https://iz-world-calendar-2027.web.app",
   "tunnelUrl": "https://shipment-organic-blvd-negotiation.trycloudflare.com",
   "lastCheck": {
-    "timestamp": "2026-12-01T12:01:31.377Z",
+    "timestamp": "2026-12-01T12:11:32.039Z",
     "live": {
       "url": "https://iz-world-calendar-2027.web.app",
       "ok": true,
       "status": 200,
-      "latencyMs": 79,
-      "sha256": "7784e32998609363",
+      "latencyMs": 192,
+      "sha256": "b13294d6636627b7",
       "contentOk": true,
-      "checkedAt": "2026-12-01T12:01:31.231Z"
+      "checkedAt": "2026-12-01T12:11:31.537Z"
     },
     "local": {
       "url": "http://127.0.0.1:4173/api/health",
       "ok": true,
       "status": 200,
-      "latencyMs": 5,
-      "sha256": "09ef293da8c04f25",
+      "latencyMs": 4,
+      "sha256": "8611c5bf719cc468",
       "contentOk": true,
-      "checkedAt": "2026-12-01T12:01:31.236Z"
+      "checkedAt": "2026-12-01T12:11:31.543Z"
     },
     "tunnel": {
       "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
       "ok": true,
       "status": 200,
-      "latencyMs": 140,
-      "sha256": "8858c1a97aeb6ce1",
+      "latencyMs": 496,
+      "sha256": "ad4de89df5890072",
       "contentOk": true,
-      "checkedAt": "2026-12-01T12:01:31.377Z"
+      "checkedAt": "2026-12-01T12:11:32.039Z"
     }
   },
   "lastUpdate": {
-    "timestamp": "2026-12-01T12:02:12.124Z",
-    "sourceHash": "9de34ed7a5783be1",
+    "timestamp": "2026-12-01T12:11:35.398Z",
+    "sourceHash": "daf790c7e8f07e9d",
     "buildOk": true,
     "deployed": true
   },
   "history": [
+    {
+      "timestamp": "2026-12-01T12:11:32.039Z",
+      "live": {
+        "url": "https://iz-world-calendar-2027.web.app",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 192,
+        "sha256": "b13294d6636627b7",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:11:31.537Z"
+      },
+      "local": {
+        "url": "http://127.0.0.1:4173/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 4,
+        "sha256": "8611c5bf719cc468",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:11:31.543Z"
+      },
+      "tunnel": {
+        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 496,
+        "sha256": "ad4de89df5890072",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:11:32.039Z"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T12:10:31.532Z",
+      "live": {
+        "url": "https://iz-world-calendar-2027.web.app",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 89,
+        "sha256": "b13294d6636627b7",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:10:31.408Z"
+      },
+      "local": {
+        "url": "http://127.0.0.1:4173/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 3,
+        "sha256": "4cd6492edfc420be",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:10:31.412Z"
+      },
+      "tunnel": {
+        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 120,
+        "sha256": "6dd0d7405be10e80",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:10:31.532Z"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T12:09:31.796Z",
+      "live": {
+        "url": "https://iz-world-calendar-2027.web.app",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 149,
+        "sha256": "b13294d6636627b7",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:09:31.438Z"
+      },
+      "local": {
+        "url": "http://127.0.0.1:4173/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 4,
+        "sha256": "ce4c6dc72973d3fc",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:09:31.442Z"
+      },
+      "tunnel": {
+        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 354,
+        "sha256": "12a85877fcbda3a7",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:09:31.796Z"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T12:08:31.475Z",
+      "live": {
+        "url": "https://iz-world-calendar-2027.web.app",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 85,
+        "sha256": "b13294d6636627b7",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:08:31.347Z"
+      },
+      "local": {
+        "url": "http://127.0.0.1:4173/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 3,
+        "sha256": "d7169be3f26489de",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:08:31.350Z"
+      },
+      "tunnel": {
+        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 125,
+        "sha256": "2d1e37a9734078ae",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:08:31.475Z"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T12:07:31.973Z",
+      "live": {
+        "url": "https://iz-world-calendar-2027.web.app",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 256,
+        "sha256": "b13294d6636627b7",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:07:31.518Z"
+      },
+      "local": {
+        "url": "http://127.0.0.1:4173/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 5,
+        "sha256": "4e6c72e8f6d5c10f",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:07:31.523Z"
+      },
+      "tunnel": {
+        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 450,
+        "sha256": "0e0bf9f7ce28296b",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:07:31.973Z"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T12:06:43.332Z",
+      "live": {
+        "url": "https://iz-world-calendar-2027.web.app",
+        "ok": false,
+        "status": 0,
+        "latencyMs": 6050,
+        "error": "fetch failed",
+        "checkedAt": "2026-12-01T12:06:37.295Z"
+      },
+      "local": {
+        "url": "http://127.0.0.1:4173/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 19,
+        "sha256": "fdb7e89465c8033f",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:06:37.318Z"
+      },
+      "tunnel": {
+        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
+        "ok": false,
+        "status": 0,
+        "latencyMs": 6014,
+        "error": "fetch failed",
+        "checkedAt": "2026-12-01T12:06:43.332Z"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T12:05:32.263Z",
+      "live": {
+        "url": "https://iz-world-calendar-2027.web.app",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 380,
+        "sha256": "b13294d6636627b7",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:05:31.652Z"
+      },
+      "local": {
+        "url": "http://127.0.0.1:4173/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 14,
+        "sha256": "407e0c12a5d11bd9",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:05:31.674Z"
+      },
+      "tunnel": {
+        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 588,
+        "sha256": "37ca1c65bc1083c2",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:05:32.262Z"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T12:04:31.578Z",
+      "live": {
+        "url": "https://iz-world-calendar-2027.web.app",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 144,
+        "sha256": "b13294d6636627b7",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:04:31.360Z"
+      },
+      "local": {
+        "url": "http://127.0.0.1:4173/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 3,
+        "sha256": "98e0845ae2068995",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:04:31.363Z"
+      },
+      "tunnel": {
+        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 215,
+        "sha256": "a8533a265ef5e1b0",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:04:31.578Z"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T12:03:34.186Z",
+      "live": {
+        "url": "https://iz-world-calendar-2027.web.app",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 1231,
+        "sha256": "b13294d6636627b7",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:03:32.416Z"
+      },
+      "local": {
+        "url": "http://127.0.0.1:4173/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 4,
+        "sha256": "6fc33b903f229137",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:03:32.420Z"
+      },
+      "tunnel": {
+        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 1766,
+        "sha256": "f397a846bba60fd6",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:03:34.186Z"
+      }
+    },
+    {
+      "timestamp": "2026-12-01T12:02:31.805Z",
+      "live": {
+        "url": "https://iz-world-calendar-2027.web.app",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 227,
+        "sha256": "b13294d6636627b7",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:02:31.406Z"
+      },
+      "local": {
+        "url": "http://127.0.0.1:4173/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 5,
+        "sha256": "cc2ad3535646d156",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:02:31.411Z"
+      },
+      "tunnel": {
+        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
+        "ok": true,
+        "status": 200,
+        "latencyMs": 394,
+        "sha256": "d00a2d58d8b09944",
+        "contentOk": true,
+        "checkedAt": "2026-12-01T12:02:31.805Z"
+      }
+    },
     {
       "timestamp": "2026-12-01T12:01:31.377Z",
       "live": {
@@ -636,307 +934,7 @@
         "contentOk": true,
         "checkedAt": "2026-12-01T11:42:31.710Z"
       }
-    },
-    {
-      "timestamp": "2026-12-01T11:41:31.243Z",
-      "live": {
-        "url": "https://iz-world-calendar-2027.web.app",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 229,
-        "sha256": "7784e32998609363",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:41:30.926Z"
-      },
-      "local": {
-        "url": "http://127.0.0.1:4173/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 3,
-        "sha256": "70920814783ed152",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:41:30.929Z"
-      },
-      "tunnel": {
-        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 313,
-        "sha256": "172aaf7b1f206815",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:41:31.242Z"
-      }
-    },
-    {
-      "timestamp": "2026-12-01T11:40:31.357Z",
-      "live": {
-        "url": "https://iz-world-calendar-2027.web.app",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 427,
-        "sha256": "7784e32998609363",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:40:31.098Z"
-      },
-      "local": {
-        "url": "http://127.0.0.1:4173/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 6,
-        "sha256": "0ff04be5317a48bb",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:40:31.104Z"
-      },
-      "tunnel": {
-        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 253,
-        "sha256": "8da50f00be50ff06",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:40:31.357Z"
-      }
-    },
-    {
-      "timestamp": "2026-12-01T11:39:31.692Z",
-      "live": {
-        "url": "https://iz-world-calendar-2027.web.app",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 430,
-        "sha256": "7784e32998609363",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:39:31.100Z"
-      },
-      "local": {
-        "url": "http://127.0.0.1:4173/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 7,
-        "sha256": "a6ed5b3214e475a1",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:39:31.110Z"
-      },
-      "tunnel": {
-        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 582,
-        "sha256": "c5c105d665d73f52",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:39:31.692Z"
-      }
-    },
-    {
-      "timestamp": "2026-12-01T11:38:31.168Z",
-      "live": {
-        "url": "https://iz-world-calendar-2027.web.app",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 275,
-        "sha256": "7784e32998609363",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:38:30.881Z"
-      },
-      "local": {
-        "url": "http://127.0.0.1:4173/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 10,
-        "sha256": "2fa665072ab5c3f9",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:38:30.894Z"
-      },
-      "tunnel": {
-        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 274,
-        "sha256": "f91fbf1602113bd1",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:38:31.168Z"
-      }
-    },
-    {
-      "timestamp": "2026-12-01T11:37:31.717Z",
-      "live": {
-        "url": "https://iz-world-calendar-2027.web.app",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 348,
-        "sha256": "7784e32998609363",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:37:30.928Z"
-      },
-      "local": {
-        "url": "http://127.0.0.1:4173/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 8,
-        "sha256": "da2c70629b602c56",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:37:30.939Z"
-      },
-      "tunnel": {
-        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 777,
-        "sha256": "2063f75b9ab24733",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:37:31.717Z"
-      }
-    },
-    {
-      "timestamp": "2026-12-01T11:36:31.361Z",
-      "live": {
-        "url": "https://iz-world-calendar-2027.web.app",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 216,
-        "sha256": "7784e32998609363",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:36:30.740Z"
-      },
-      "local": {
-        "url": "http://127.0.0.1:4173/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 5,
-        "sha256": "0065e8784509f672",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:36:30.745Z"
-      },
-      "tunnel": {
-        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 615,
-        "sha256": "478a808f7674e237",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:36:31.361Z"
-      }
-    },
-    {
-      "timestamp": "2026-12-01T11:35:30.858Z",
-      "live": {
-        "url": "https://iz-world-calendar-2027.web.app",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 187,
-        "sha256": "7784e32998609363",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:35:30.676Z"
-      },
-      "local": {
-        "url": "http://127.0.0.1:4173/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 4,
-        "sha256": "aac2f438edff6f30",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:35:30.680Z"
-      },
-      "tunnel": {
-        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 178,
-        "sha256": "09265d724d9275c1",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:35:30.858Z"
-      }
-    },
-    {
-      "timestamp": "2026-12-01T11:34:30.989Z",
-      "live": {
-        "url": "https://iz-world-calendar-2027.web.app",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 277,
-        "sha256": "7784e32998609363",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:34:30.740Z"
-      },
-      "local": {
-        "url": "http://127.0.0.1:4173/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 6,
-        "sha256": "54d5d2b67eba0ac5",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:34:30.746Z"
-      },
-      "tunnel": {
-        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 243,
-        "sha256": "0e6bfb2a7b18ecfe",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:34:30.989Z"
-      }
-    },
-    {
-      "timestamp": "2026-12-01T11:33:31.381Z",
-      "live": {
-        "url": "https://iz-world-calendar-2027.web.app",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 272,
-        "sha256": "7784e32998609363",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:33:30.727Z"
-      },
-      "local": {
-        "url": "http://127.0.0.1:4173/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 8,
-        "sha256": "57fe3b767722566b",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:33:30.739Z"
-      },
-      "tunnel": {
-        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 642,
-        "sha256": "5117cf39db94ec88",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:33:31.381Z"
-      }
-    },
-    {
-      "timestamp": "2026-12-01T11:32:30.939Z",
-      "live": {
-        "url": "https://iz-world-calendar-2027.web.app",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 111,
-        "sha256": "7784e32998609363",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:32:30.517Z"
-      },
-      "local": {
-        "url": "http://127.0.0.1:4173/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 3,
-        "sha256": "f3fe03e4bb019aad",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:32:30.520Z"
-      },
-      "tunnel": {
-        "url": "https://shipment-organic-blvd-negotiation.trycloudflare.com/api/health",
-        "ok": true,
-        "status": 200,
-        "latencyMs": 419,
-        "sha256": "7f2ca126040d3d60",
-        "contentOk": true,
-        "checkedAt": "2026-12-01T11:32:30.939Z"
-      }
     }
   ],
-  "uptimePct": 96.67
+  "uptimePct": 93.33
 }

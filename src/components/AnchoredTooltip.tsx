@@ -27,7 +27,6 @@ export const AnchoredTooltip: React.FC<AnchoredTooltipProps> = ({
   const reactId = useId();
   const safeId = reactId.replace(/[^a-zA-Z0-9_-]/g, "");
   const tooltipId = `mwg-tip-${safeId}`;
-  const anchorIdent = `--anchor-${safeId}`;
   const wrapRef = useRef<HTMLSpanElement | null>(null);
 
   useEffect(() => {
@@ -58,17 +57,11 @@ export const AnchoredTooltip: React.FC<AnchoredTooltipProps> = ({
         className={triggerClassName}
         aria-label={ariaLabel}
         onClick={onClick}
-        style={{ anchorName: anchorIdent } as React.CSSProperties}
         {...triggerAttrs}
       >
         {triggerLabel}
       </button>
-      <div
-        id={tooltipId}
-        className="anchored-tooltip"
-        style={{ positionAnchor: anchorIdent } as React.CSSProperties}
-        {...popoverAttrs}
-      >
+      <div id={tooltipId} className="anchored-tooltip" {...popoverAttrs}>
         <div className="anchored-tooltip-body">
           <div className="anchored-tooltip-inner">{content}</div>
         </div>
