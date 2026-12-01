@@ -15,9 +15,7 @@
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
-    "@oddbird/popover-polyfill": "^0.7.3",
     "firebase": "^13.4.0",
-    "interestfor": "^1.0.14",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

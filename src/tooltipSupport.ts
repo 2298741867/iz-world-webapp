@@ -126,15 +126,12 @@ export function initTooltipEnhancements(): void {
   if (initialized || typeof window === "undefined" || typeof document === "undefined") return;
   initialized = true;
 
-  // 1. Wire explicit ARIA upfront before any polyfill executes
+  // 1. Wire explicit ARIA upfront for all [interestfor] + [popover="hint"] elements
   wireInterestHints(document);
 
-  // 2. Popover API became Baseline on 2025-01-27 (> Baseline 2024), so lazy-load polyfill only when missing
-  if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
-    void import("@oddbird/popover-polyfill");
-  } else {
-    // 3. Where native popover exists without popover="hint" (e.g. Safari), upgrade click-invoked
-    //    toggletips from "hint" (which falls back to "manual") to "auto" in capturing beforetoggle
+  // 2. Lightweight zero-dependency fallback: where native popover exists without popover="hint"
+  //    (e.g. Safari), upgrade click-invoked toggletips to "auto" in capturing beforetoggle
+  if (Object.hasOwn(HTMLElement.prototype, "popover")) {
     const probe = document.createElement("div");
     (probe as HTMLElement & { popover: string }).popover = "hint";
     if ((probe as HTMLElement & { popover: string }).popover !== "hint") {
@@ -154,10 +151,5 @@ export function initTooltipEnhancements(): void {
         true
       );
     }
-  }
-
-  // 4. Interest Invokers are Limited availability — lazy-load polyfill only when missing
-  if (!("interestForElement" in HTMLButtonElement.prototype)) {
-    void import("interestfor");
   }
 }
