@@ -18,6 +18,7 @@ const TUNNEL_URL_FILE = path.join(__dirname, "tunnel-url.txt");
 const PORT = Number(process.env.PORT || 4173);
 const HOST = "127.0.0.1";
 const STARTED_AT = Date.now();
+const SERVE_ONLY = process.argv.includes("--serve-only");
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -95,40 +96,70 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, HOST, () => {
   console.log(`[tunnel-server] Serving dist/ + agent API at http://${HOST}:${PORT}`);
 
-  const token = (process.env.CLOUDFLARE_TUNNEL_TOKEN || "").trim();
-  const cfArgs = token
-    ? ["tunnel", "--no-autoupdate", "run", "--token", token]
-    : ["tunnel", "--no-autoupdate", "--url", `http://${HOST}:${PORT}`];
+  if (SERVE_ONLY) {
+    console.log("[tunnel-server] --serve-only active (using external cloudflared tunnel, e.g. iz-world).");
+  } else {
+    const token = (process.env.CLOUDFLARE_TUNNEL_TOKEN || "").trim();
+    const tunnelName = (process.env.CLOUDFLARE_TUNNEL_NAME || "").trim();
+    const cfArgs = token
+      ? ["tunnel", "--edge-ip-version", "4", "--protocol", "http2", "--no-autoupdate", "run", "--token", token]
+      : tunnelName
+        ? [
+            "tunnel",
+            "--edge-ip-version",
+            "4",
+            "--protocol",
+            "http2",
+            "--no-autoupdate",
+            "run",
+            "--url",
+            `http://${HOST}:${PORT}`,
+            tunnelName,
+          ]
+        : [
+            "tunnel",
+            "--edge-ip-version",
+            "4",
+            "--protocol",
+            "http2",
+            "--no-autoupdate",
+            "--url",
+            `http://${HOST}:${PORT}`,
+          ];
 
-  const termuxResolv = "/data/data/com.termux/files/usr/etc/resolv.conf";
-  const needsTermuxDnsWrap = !fs.existsSync("/etc/resolv.conf") && fs.existsSync(termuxResolv);
-  const cmd = needsTermuxDnsWrap ? "proot" : "cloudflared";
-  const spawnArgs = needsTermuxDnsWrap
-    ? ["-b", `${termuxResolv}:/etc/resolv.conf`, "cloudflared", ...cfArgs]
-    : cfArgs;
+    const termuxResolv = "/data/data/com.termux/files/usr/etc/resolv.conf";
+    const needsTermuxDnsWrap = !fs.existsSync("/etc/resolv.conf") && fs.existsSync(termuxResolv);
+    const cmd = needsTermuxDnsWrap ? "proot" : "cloudflared";
+    const spawnArgs = needsTermuxDnsWrap
+      ? ["-b", `${termuxResolv}:/etc/resolv.conf`, "cloudflared", ...cfArgs]
+      : cfArgs;
 
-  const cf = spawn(cmd, spawnArgs, { stdio: ["ignore", "pipe", "pipe"] });
-  const handleOutput = (chunk) => {
-    const text = chunk.toString();
-    process.stdout.write(text);
-    const matches = text.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/gi) || [];
-    const tunnelMatch = matches.find((u) => !u.toLowerCase().includes("api.trycloudflare.com"));
-    if (tunnelMatch && tunnelMatch !== activeTunnelUrl) {
-      activeTunnelUrl = tunnelMatch;
-      fs.writeFileSync(TUNNEL_URL_FILE, activeTunnelUrl + "\n");
-      const status = loadStatus();
-      status.tunnelUrl = activeTunnelUrl;
-      saveStatus(status);
-      console.log(`[tunnel-server] Cloudflare Tunnel ONLINE: ${activeTunnelUrl}`);
-      runMonitorOnce().catch(() => {});
-    }
-  };
+    const cf = spawn(cmd, spawnArgs, { stdio: ["ignore", "pipe", "pipe"] });
+    const handleOutput = (chunk) => {
+      const text = chunk.toString();
+      process.stdout.write(text);
+      const matches = text.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/gi) || [];
+      const tunnelMatch = matches.find((u) => !u.toLowerCase().includes("api.trycloudflare.com"));
+      if (tunnelMatch && tunnelMatch !== activeTunnelUrl) {
+        activeTunnelUrl = tunnelMatch;
+        fs.writeFileSync(TUNNEL_URL_FILE, activeTunnelUrl + "\n");
+        const status = loadStatus();
+        status.tunnelUrl = activeTunnelUrl;
+        saveStatus(status);
+        console.log(`[tunnel-server] Cloudflare Tunnel ONLINE: ${activeTunnelUrl}`);
+        runMonitorOnce().catch(() => {});
+      }
+    };
 
-  cf.stdout.on("data", handleOutput);
-  cf.stderr.on("data", handleOutput);
-  cf.on("exit", (code) => {
-    console.log(`[tunnel-server] cloudflared exited with code ${code}`);
-  });
+    cf.stdout.on("data", handleOutput);
+    cf.stderr.on("data", handleOutput);
+    cf.on("exit", (code) => {
+      console.log(`[tunnel-server] cloudflared exited with code ${code}`);
+    });
+
+    process.on("SIGINT", () => cf.kill("SIGTERM"));
+    process.on("SIGTERM", () => cf.kill("SIGTERM"));
+  }
 
   // Periodic background health monitoring every 60s
   setInterval(() => {
@@ -136,7 +167,6 @@ server.listen(PORT, HOST, () => {
   }, 60_000);
 
   const shutdown = () => {
-    cf.kill("SIGTERM");
     server.close(() => process.exit(0));
   };
   process.on("SIGINT", shutdown);
