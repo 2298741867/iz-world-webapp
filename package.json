@@ -14,7 +14,7 @@
     "tunnel": "node agents/tunnel-server.mjs"
   },
   "dependencies": {
-    "@google/genai": "^1.0.0",
+    "@google/genai": "^1.52.0",
     "firebase": "^13.4.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
