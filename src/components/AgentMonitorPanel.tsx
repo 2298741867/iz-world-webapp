@@ -1,0 +1,260 @@
+import React, { useEffect, useState } from "react";
+
+interface ProbeResult {
+  url: string;
+  ok: boolean;
+  status: number;
+  latencyMs: number;
+  sha256?: string;
+  error?: string;
+  checkedAt: string;
+}
+
+interface HistoryEntry {
+  timestamp: string;
+  live?: ProbeResult;
+  local?: ProbeResult;
+  tunnel?: ProbeResult | null;
+}
+
+interface AgentStatus {
+  agent: string;
+  siteUrl: string;
+  tunnelUrl: string | null;
+  uptimePct?: number;
+  lastCheck: HistoryEntry | null;
+  lastUpdate: {
+    timestamp: string;
+    sourceHash: string;
+    buildOk: boolean;
+    deployed: boolean;
+  } | null;
+  history: HistoryEntry[];
+}
+
+export const AgentMonitorPanel: React.FC = () => {
+  const [status, setStatus] = useState<AgentStatus | null>(null);
+  const [tunnelInput, setTunnelInput] = useState<string>("");
+  const [liveBrowserLatency, setLiveBrowserLatency] = useState<number | null>(null);
+  const [sourceLabel, setSourceLabel] = useState<string>("static snapshot");
+  const [checking, setChecking] = useState<boolean>(false);
+  const [msg, setMsg] = useState<string>("");
+
+  const fetchSnapshot = async (overrideTunnel?: string) => {
+    setChecking(true);
+    setMsg("");
+    try {
+      const targetTunnel = (overrideTunnel ?? tunnelInput).trim().replace(/\/+$/, "");
+      if (targetTunnel) {
+        const res = await fetch(`${targetTunnel}/api/agent-status`);
+        if (res.ok) {
+          const data: AgentStatus = await res.json();
+          setStatus(data);
+          setSourceLabel(`live via Cloudflare Tunnel (${targetTunnel})`);
+          setChecking(false);
+          return;
+        }
+      }
+
+      // If running directly on the tunnel/local server, try /api/agent-status first
+      const localApi = await fetch("/api/agent-status").catch(() => null);
+      if (localApi && localApi.ok) {
+        const data: AgentStatus = await localApi.json();
+        setStatus(data);
+        if (data.tunnelUrl && !tunnelInput) setTunnelInput(data.tunnelUrl);
+        setSourceLabel("live local/tunnel agent API");
+        setChecking(false);
+        return;
+      }
+
+      // Fallback to deployed static telemetry JSON from public/agent-status.json
+      const snap = await fetch("/agent-status.json");
+      if (snap.ok) {
+        const data: AgentStatus = await snap.json();
+        setStatus(data);
+        if (data.tunnelUrl && !tunnelInput) setTunnelInput(data.tunnelUrl);
+        setSourceLabel("Firebase Hosting snapshot (/agent-status.json)");
+      }
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const runLiveProbe = async () => {
+    setChecking(true);
+    setMsg("");
+    const start = performance.now();
+    try {
+      const targetTunnel = tunnelInput.trim().replace(/\/+$/, "");
+      if (targetTunnel) {
+        const res = await fetch(`${targetTunnel}/api/trigger-monitor`, { method: "POST" });
+        if (res.ok) {
+          const fresh: AgentStatus = await res.json();
+          setStatus(fresh);
+          setLiveBrowserLatency(Math.round(performance.now() - start));
+          setSourceLabel(`live trigger via Cloudflare Tunnel (${targetTunnel})`);
+          setMsg("Monitor Agent executed a fresh live health check over Cloudflare Tunnel.");
+          setChecking(false);
+          return;
+        }
+      }
+      // In-browser probe of current site origin
+      const r = await fetch("/", { cache: "no-store" });
+      setLiveBrowserLatency(Math.round(performance.now() - start));
+      setMsg(`In-browser probe returned HTTP ${r.status} in ${Math.round(performance.now() - start)}ms.`);
+    } catch (err) {
+      setMsg(`Probe note: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchSnapshot();
+  }, []);
+
+  const activeTunnel = tunnelInput.trim() || status?.tunnelUrl || "";
+
+  return (
+    <>
+      <div className="card">
+        <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+          <div>
+            <h2 style={{ marginBottom: 4 }}>Autonomous Monitor &amp; Update Agents + Cloudflare Tunnel</h2>
+            <p className="muted" style={{ margin: 0 }}>
+              Real-time health monitoring, automated TypeScript/Vite rebuild &amp; Firebase deploy, linked publicly via <code>cloudflared</code>.
+            </p>
+          </div>
+          <span className="pill emerald">Source: {sourceLabel}</span>
+        </div>
+
+        <div className="grid-4" style={{ marginTop: 14 }}>
+          <div className="stat-box">
+            <div className="stat-label">Firebase Live Site</div>
+            <div className="stat-value" style={{ color: status?.lastCheck?.live?.ok ? "#34d399" : "#fde68a" }}>
+              {status?.lastCheck?.live ? (status.lastCheck.live.ok ? "ONLINE" : `HTTP ${status.lastCheck.live.status}`) : "READY"}
+            </div>
+            <div className="stat-sub">
+              {status?.lastCheck?.live ? `${status.lastCheck.live.latencyMs} ms` : "https://iz-world-calendar-2027.web.app"}
+            </div>
+          </div>
+
+          <div className="stat-box">
+            <div className="stat-label">Monitor Uptime</div>
+            <div className="stat-value">{status?.uptimePct !== undefined ? `${status.uptimePct}%` : "100%"}</div>
+            <div className="stat-sub">{status?.history?.length ?? 0} recorded checks</div>
+          </div>
+
+          <div className="stat-box">
+            <div className="stat-label">Cloudflare Tunnel</div>
+            <div className="stat-value" style={{ color: activeTunnel ? "#38bdf8" : "#93a3c2", fontSize: "1.05rem" }}>
+              {activeTunnel ? "LINKED" : "STANDBY"}
+            </div>
+            <div className="stat-sub" style={{ wordBreak: "break-all" }}>
+              {activeTunnel ? (
+                <a href={activeTunnel} target="_blank" rel="noopener noreferrer" style={{ color: "#38bdf8" }}>
+                  {activeTunnel}
+                </a>
+              ) : (
+                "Run npm run tunnel on Termux"
+              )}
+            </div>
+          </div>
+
+          <div className="stat-box">
+            <div className="stat-label">Update Agent Build</div>
+            <div className="stat-value" style={{ fontSize: "1.1rem" }}>
+              {status?.lastUpdate ? status.lastUpdate.sourceHash : "Synced"}
+            </div>
+            <div className="stat-sub">
+              {status?.lastUpdate
+                ? `${status.lastUpdate.deployed ? "Deployed" : "Built"} · ${new Date(status.lastUpdate.timestamp).toLocaleString()}`
+                : liveBrowserLatency !== null
+                  ? `Browser probe: ${liveBrowserLatency} ms`
+                  : "GitHub Actions + Local Watcher"}
+            </div>
+          </div>
+        </div>
+
+        <div className="controls">
+          <label className="field" style={{ flex: 1, minWidth: 260 }}>
+            Cloudflare Tunnel URL (links live agent bridge to this site)
+            <input
+              type="url"
+              placeholder="https://xxxx-xxxx.trycloudflare.com"
+              value={tunnelInput}
+              onChange={(e) => setTunnelInput(e.target.value)}
+            />
+          </label>
+          <button className="primary" onClick={runLiveProbe} disabled={checking}>
+            {checking ? "Probing..." : "Run Live Monitor Check"}
+          </button>
+          <button className="secondary" onClick={() => fetchSnapshot(tunnelInput)} disabled={checking}>
+            Refresh Telemetry
+          </button>
+        </div>
+
+        {msg && <p style={{ color: "#a7f3d0", fontSize: "0.86rem", marginTop: 0 }}>{msg}</p>}
+      </div>
+
+      <div className="grid-2">
+        <div className="card">
+          <h2>Recent Monitor Agent Checks</h2>
+          {status?.history?.length ? (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>Firebase Site</th>
+                    <th>Latency</th>
+                    <th>Tunnel</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {status.history.slice(0, 10).map((h, i) => (
+                    <tr key={`${h.timestamp}-${i}`}>
+                      <td>{h.timestamp.replace("T", " ").slice(0, 19)}</td>
+                      <td style={{ color: h.live?.ok ? "#34d399" : "#fda4af" }}>
+                        {h.live?.ok ? `UP (${h.live.status})` : `ERR (${h.live?.status ?? 0})`}
+                      </td>
+                      <td>{h.live ? `${h.live.latencyMs} ms` : "—"}</td>
+                      <td style={{ color: h.tunnel?.ok ? "#38bdf8" : "#93a3c2" }}>
+                        {h.tunnel ? (h.tunnel.ok ? `UP (${h.tunnel.latencyMs}ms)` : "DOWN") : "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="stat-box">No telemetry history recorded yet.</div>
+          )}
+        </div>
+
+        <div className="card">
+          <h2>Agent &amp; Tunnel Commands (Termux / Cloud)</h2>
+          <p className="muted" style={{ marginTop: 0 }}>
+            Three autonomous components keep this app monitored, updated, and linked via Cloudflare Tunnel:
+          </p>
+          <pre className="code-block">{`# 1. Start local server + Cloudflare Tunnel + 60s monitor
+npm run tunnel
+
+# 2. Run Monitor Agent once (updates public/agent-status.json)
+npm run agent:monitor
+
+# 3. Watch for code changes, rebuild, smoke-test & auto-deploy
+npm run agent:update:watch
+
+# Optional: Use a permanent named Cloudflare Tunnel
+CLOUDFLARE_TUNNEL_TOKEN="<token>" npm run tunnel`}</pre>
+          <p className="muted" style={{ fontSize: "0.82rem", marginTop: 10, marginBottom: 0 }}>
+            A scheduled GitHub Actions workflow (<code>.github/workflows/monitor-and-deploy.yml</code>) also monitors the live Firebase URL every 6 hours and verifies builds on every push.
+          </p>
+        </div>
+      </div>
+    </>
+  );
+};

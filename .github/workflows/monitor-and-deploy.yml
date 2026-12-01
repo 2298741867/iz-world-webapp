@@ -1,0 +1,63 @@
+name: iZ.WorlD Monitor & Auto-Update Agent
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Monitor live Firebase site every 6 hours
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  monitor-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check and build web app
+        env:
+          GEMINI_API_KEY: ""
+          API_KEY: ""
+        run: npm run build
+
+      - name: Run Monitor Agent against live Firebase Hosting site
+        run: node agents/monitor-agent.mjs --once
+
+      - name: Upload monitor telemetry artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-monitor-status
+          path: agents/status.json
+          retention-days: 14
+
+  deploy-firebase:
+    needs: monitor-and-verify
+    if: github.event_name == 'push' && vars.FIREBASE_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - env:
+          GEMINI_API_KEY: ""
+          API_KEY: ""
+        run: npm run build
+      - name: Deploy to Firebase Hosting
+        if: secrets.FIREBASE_SERVICE_ACCOUNT_GEN_LANG != ''
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GEN_LANG }}
+          channelId: live
+          projectId: gen-lang-client-0883918808

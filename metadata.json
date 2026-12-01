@@ -1,0 +1,5 @@
+{
+  "name": "iZ.WorlD — Order of O. 0. O. Calendar & Drift Lab",
+  "description": "Interactive web application ported from the iZ.WorlD Google Colab notebook: 11x32+Horizon calendar explorer, 9-day cycle & biological clock, 50/1000/3000-year astronomical drift simulations, CSV analyzer, and Gemini AI Studio assistant.",
+  "requestFramePermissions": []
+}
