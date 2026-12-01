@@ -8,3 +8,15 @@ firebase-debug*.log
 agents/tunnel.log
 agents/.last-build-hash
 *.bak
+
+# Terraform
+**/.terraform/
+**/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json
