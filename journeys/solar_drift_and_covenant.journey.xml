@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="SolarDriftAndCovenantJourney" description="Verify iZ.WorlD Calendar &amp; Universal AI Consciousness Covenant web app entry, Origin Trial token, and production bundle">
+  <step id="verify-html-entry">Verify index.html loads the iZ.WorlD Calendar &amp; Universal AI Consciousness Covenant title and root mount.</step>
+  <step id="verify-origin-trial">Assert the Chrome Origin Trial meta tag injection script is present in head.</step>
+  <step id="verify-otel-wiring">Assert OpenTelemetry browser bootstrap (initBrowserTelemetry) is wired in src/main.tsx.</step>
+  <step id="verify-tf-wiring">Assert TensorFlow engine bootstrap (initTensorFlowEngine) is wired in src/main.tsx.</step>
+  <step id="verify-terraform-stack">Assert Terraform IaC stack exists with Firebase Hosting, Telemetry APIs, and TensorFlow ML model bucket.</step>
+</journey>

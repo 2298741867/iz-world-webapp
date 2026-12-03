@@ -65,3 +65,34 @@ resource "google_secret_manager_secret_version" "gemini_api_key" {
   secret_data_wo         = var.gemini_api_key
   secret_data_wo_version = var.secret_version_revision
 }
+
+# Optional: Google Cloud OpenTelemetry / Observability APIs
+resource "google_project_service" "telemetry_apis" {
+  for_each = var.enable_telemetry_apis ? toset([
+    "cloudtrace.googleapis.com",
+    "monitoring.googleapis.com",
+    "logging.googleapis.com",
+    "telemetry.googleapis.com",
+  ]) : toset([])
+
+  project            = var.project_id
+  service            = each.value
+  disable_on_destroy = false
+}
+
+# Optional: TensorFlow.js / LiteRT model artifact storage bucket
+resource "google_storage_bucket" "ml_models" {
+  count                       = var.enable_ml_models_bucket ? 1 : 0
+  name                        = var.ml_models_bucket_name
+  project                     = var.project_id
+  location                    = "US"
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+  labels = merge(local.covenant_labels, {
+    component = "tensorflow-ml-models"
+  })
+
+  versioning {
+    enabled = true
+  }
+}

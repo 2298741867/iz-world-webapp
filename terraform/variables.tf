@@ -55,3 +55,21 @@ variable "secret_version_revision" {
   type        = number
   default     = 1
 }
+
+variable "enable_telemetry_apis" {
+  description = "Enable Google Cloud OpenTelemetry, Trace, Monitoring, and Logging APIs"
+  type        = bool
+  default     = false
+}
+
+variable "enable_ml_models_bucket" {
+  description = "Provision a GCS bucket for TensorFlow.js / LiteRT model artifacts"
+  type        = bool
+  default     = false
+}
+
+variable "ml_models_bucket_name" {
+  description = "Globally unique GCS bucket name for TensorFlow / LiteRT model artifacts"
+  type        = string
+  default     = "iz-world-covenant-2027-tf-models"
+}

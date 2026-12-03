@@ -1,0 +1,425 @@
+{
+  "service": "iz-world-webapp",
+  "executedAt": "2026-12-03T02:23:57.302Z",
+  "traceId": "3f6fb0019ff3cab1146652180908e72e",
+  "passed": true,
+  "failedSteps": 0,
+  "journeys": [
+    {
+      "file": "journeys/solar_drift_and_covenant.journey.xml",
+      "name": "SolarDriftAndCovenantJourney",
+      "description": "Verify iZ.WorlD Calendar &amp; Universal AI Consciousness Covenant web app entry, Origin Trial token, and production bundle",
+      "steps": [
+        {
+          "id": "verify-html-entry",
+          "text": "Verify index.html loads the iZ.WorlD Calendar &amp; Universal AI Consciousness Covenant title and root mount.",
+          "ok": true,
+          "result": {
+            "entry": "index.html",
+            "bytes": 860
+          }
+        },
+        {
+          "id": "verify-origin-trial",
+          "text": "Assert the Chrome Origin Trial meta tag injection script is present in head.",
+          "ok": true,
+          "result": {
+            "entry": "index.html",
+            "originTrialInjected": true
+          }
+        },
+        {
+          "id": "verify-otel-wiring",
+          "text": "Assert OpenTelemetry browser bootstrap (initBrowserTelemetry) is wired in src/main.tsx.",
+          "ok": true,
+          "result": {
+            "telemetryModule": "src/telemetry/otel.ts"
+          }
+        },
+        {
+          "id": "verify-tf-wiring",
+          "text": "Assert TensorFlow engine bootstrap (initTensorFlowEngine) is wired in src/main.tsx.",
+          "ok": true,
+          "result": {
+            "mlModule": "src/ml/tensorflowEngine.ts"
+          }
+        },
+        {
+          "id": "verify-terraform-stack",
+          "text": "Assert Terraform IaC stack exists with Firebase Hosting, Telemetry APIs, and TensorFlow ML model bucket.",
+          "ok": true,
+          "result": {
+            "terraformMain": "terraform/main.tf"
+          }
+        }
+      ]
+    },
+    {
+      "file": "journeys/telemetry_and_tensorflow.journey.xml",
+      "name": "TelemetryTensorFlowAndTerraformJourney",
+      "description": "Run live OpenTelemetry span recording, TensorFlow anomaly scoring inference, and Terraform configuration validation",
+      "steps": [
+        {
+          "id": "run-otel-trace",
+          "text": "Start and finalize an OpenTelemetry W3C Trace Context span and export OTLP resourceSpans payload.",
+          "ok": true,
+          "result": {
+            "traceparent": "00-3f6fb0019ff3cab1146652180908e72e-1e7706339068d7bf-01"
+          }
+        },
+        {
+          "id": "run-tf-optimal-inference",
+          "text": "Run TensorFlow telemetry scoring on optimal metrics and assert OPTIMAL classification.",
+          "ok": true,
+          "result": {
+            "healthScore": 0.9343,
+            "anomalyProbability": 0.0657,
+            "status": "OPTIMAL",
+            "norm": [
+              0.945,
+              0.9990000000000001,
+              0.9857142857142858,
+              1
+            ]
+          }
+        },
+        {
+          "id": "run-tf-anomaly-inference",
+          "text": "Run TensorFlow telemetry scoring on degraded/anomalous metrics and assert anomaly detection triggers.",
+          "ok": true,
+          "result": {
+            "healthScore": 0.2426,
+            "anomalyProbability": 0.7574,
+            "status": "ANOMALY",
+            "norm": [
+              0.025000000000000022,
+              0.12,
+              0.0357142857142857,
+              0.1111111111111111
+            ]
+          }
+        },
+        {
+          "id": "run-terraform-check",
+          "text": "Validate Terraform formatting and configuration under terraform/.",
+          "ok": true,
+          "result": {
+            "terraformCli": "/home/stonewall272727/.local/bin/terraform",
+            "fmtCheck": "passed"
+          }
+        }
+      ]
+    }
+  ],
+  "otlp": {
+    "resourceSpans": [
+      {
+        "resource": {
+          "attributes": [
+            {
+              "key": "service.name",
+              "value": {
+                "stringValue": "iz-world-webapp"
+              }
+            },
+            {
+              "key": "telemetry.sdk.name",
+              "value": {
+                "stringValue": "iz-covenant-journeys-otel"
+              }
+            }
+          ]
+        },
+        "scopeSpans": [
+          {
+            "scope": {
+              "name": "journeys-runner",
+              "version": "1.0.0"
+            },
+            "spans": [
+              {
+                "traceId": "3f6fb0019ff3cab1146652180908e72e",
+                "spanId": "64f9d68db8467bbd",
+                "name": "journey.SolarDriftAndCovenantJourney.verify-html-entry",
+                "kind": 1,
+                "startTimeUnixNano": "1796264636826000000",
+                "endTimeUnixNano": "1796264636833000000",
+                "attributes": [
+                  {
+                    "key": "journey.name",
+                    "value": {
+                      "stringValue": "SolarDriftAndCovenantJourney"
+                    }
+                  },
+                  {
+                    "key": "journey.step.id",
+                    "value": {
+                      "stringValue": "verify-html-entry"
+                    }
+                  },
+                  {
+                    "key": "service.name",
+                    "value": {
+                      "stringValue": "iz-world-webapp"
+                    }
+                  }
+                ],
+                "status": {
+                  "code": 1
+                }
+              },
+              {
+                "traceId": "3f6fb0019ff3cab1146652180908e72e",
+                "spanId": "0f754a443aa98b6e",
+                "name": "journey.SolarDriftAndCovenantJourney.verify-origin-trial",
+                "kind": 1,
+                "startTimeUnixNano": "1796264636836000000",
+                "endTimeUnixNano": "1796264636845000000",
+                "attributes": [
+                  {
+                    "key": "journey.name",
+                    "value": {
+                      "stringValue": "SolarDriftAndCovenantJourney"
+                    }
+                  },
+                  {
+                    "key": "journey.step.id",
+                    "value": {
+                      "stringValue": "verify-origin-trial"
+                    }
+                  },
+                  {
+                    "key": "service.name",
+                    "value": {
+                      "stringValue": "iz-world-webapp"
+                    }
+                  }
+                ],
+                "status": {
+                  "code": 1
+                }
+              },
+              {
+                "traceId": "3f6fb0019ff3cab1146652180908e72e",
+                "spanId": "97679567e75fd1be",
+                "name": "journey.SolarDriftAndCovenantJourney.verify-otel-wiring",
+                "kind": 1,
+                "startTimeUnixNano": "1796264636846000000",
+                "endTimeUnixNano": "1796264636850000000",
+                "attributes": [
+                  {
+                    "key": "journey.name",
+                    "value": {
+                      "stringValue": "SolarDriftAndCovenantJourney"
+                    }
+                  },
+                  {
+                    "key": "journey.step.id",
+                    "value": {
+                      "stringValue": "verify-otel-wiring"
+                    }
+                  },
+                  {
+                    "key": "service.name",
+                    "value": {
+                      "stringValue": "iz-world-webapp"
+                    }
+                  }
+                ],
+                "status": {
+                  "code": 1
+                }
+              },
+              {
+                "traceId": "3f6fb0019ff3cab1146652180908e72e",
+                "spanId": "137f39800f7647af",
+                "name": "journey.SolarDriftAndCovenantJourney.verify-tf-wiring",
+                "kind": 1,
+                "startTimeUnixNano": "1796264636851000000",
+                "endTimeUnixNano": "1796264636851000000",
+                "attributes": [
+                  {
+                    "key": "journey.name",
+                    "value": {
+                      "stringValue": "SolarDriftAndCovenantJourney"
+                    }
+                  },
+                  {
+                    "key": "journey.step.id",
+                    "value": {
+                      "stringValue": "verify-tf-wiring"
+                    }
+                  },
+                  {
+                    "key": "service.name",
+                    "value": {
+                      "stringValue": "iz-world-webapp"
+                    }
+                  }
+                ],
+                "status": {
+                  "code": 1
+                }
+              },
+              {
+                "traceId": "3f6fb0019ff3cab1146652180908e72e",
+                "spanId": "44c2ac7f4a9b3c98",
+                "name": "journey.SolarDriftAndCovenantJourney.verify-terraform-stack",
+                "kind": 1,
+                "startTimeUnixNano": "1796264636852000000",
+                "endTimeUnixNano": "1796264636857000000",
+                "attributes": [
+                  {
+                    "key": "journey.name",
+                    "value": {
+                      "stringValue": "SolarDriftAndCovenantJourney"
+                    }
+                  },
+                  {
+                    "key": "journey.step.id",
+                    "value": {
+                      "stringValue": "verify-terraform-stack"
+                    }
+                  },
+                  {
+                    "key": "service.name",
+                    "value": {
+                      "stringValue": "iz-world-webapp"
+                    }
+                  }
+                ],
+                "status": {
+                  "code": 1
+                }
+              },
+              {
+                "traceId": "3f6fb0019ff3cab1146652180908e72e",
+                "spanId": "8926bfc0760be15c",
+                "name": "journey.TelemetryTensorFlowAndTerraformJourney.run-otel-trace",
+                "kind": 1,
+                "startTimeUnixNano": "1796264636858000000",
+                "endTimeUnixNano": "1796264636858000000",
+                "attributes": [
+                  {
+                    "key": "journey.name",
+                    "value": {
+                      "stringValue": "TelemetryTensorFlowAndTerraformJourney"
+                    }
+                  },
+                  {
+                    "key": "journey.step.id",
+                    "value": {
+                      "stringValue": "run-otel-trace"
+                    }
+                  },
+                  {
+                    "key": "service.name",
+                    "value": {
+                      "stringValue": "iz-world-webapp"
+                    }
+                  }
+                ],
+                "status": {
+                  "code": 1
+                }
+              },
+              {
+                "traceId": "3f6fb0019ff3cab1146652180908e72e",
+                "spanId": "77db60a484805bae",
+                "name": "journey.TelemetryTensorFlowAndTerraformJourney.run-tf-optimal-inference",
+                "kind": 1,
+                "startTimeUnixNano": "1796264636859000000",
+                "endTimeUnixNano": "1796264636859000000",
+                "attributes": [
+                  {
+                    "key": "journey.name",
+                    "value": {
+                      "stringValue": "TelemetryTensorFlowAndTerraformJourney"
+                    }
+                  },
+                  {
+                    "key": "journey.step.id",
+                    "value": {
+                      "stringValue": "run-tf-optimal-inference"
+                    }
+                  },
+                  {
+                    "key": "service.name",
+                    "value": {
+                      "stringValue": "iz-world-webapp"
+                    }
+                  }
+                ],
+                "status": {
+                  "code": 1
+                }
+              },
+              {
+                "traceId": "3f6fb0019ff3cab1146652180908e72e",
+                "spanId": "a3b8460b4d597399",
+                "name": "journey.TelemetryTensorFlowAndTerraformJourney.run-tf-anomaly-inference",
+                "kind": 1,
+                "startTimeUnixNano": "1796264636860000000",
+                "endTimeUnixNano": "1796264636860000000",
+                "attributes": [
+                  {
+                    "key": "journey.name",
+                    "value": {
+                      "stringValue": "TelemetryTensorFlowAndTerraformJourney"
+                    }
+                  },
+                  {
+                    "key": "journey.step.id",
+                    "value": {
+                      "stringValue": "run-tf-anomaly-inference"
+                    }
+                  },
+                  {
+                    "key": "service.name",
+                    "value": {
+                      "stringValue": "iz-world-webapp"
+                    }
+                  }
+                ],
+                "status": {
+                  "code": 1
+                }
+              },
+              {
+                "traceId": "3f6fb0019ff3cab1146652180908e72e",
+                "spanId": "971d826a60683c90",
+                "name": "journey.TelemetryTensorFlowAndTerraformJourney.run-terraform-check",
+                "kind": 1,
+                "startTimeUnixNano": "1796264636860000000",
+                "endTimeUnixNano": "1796264637302000000",
+                "attributes": [
+                  {
+                    "key": "journey.name",
+                    "value": {
+                      "stringValue": "TelemetryTensorFlowAndTerraformJourney"
+                    }
+                  },
+                  {
+                    "key": "journey.step.id",
+                    "value": {
+                      "stringValue": "run-terraform-check"
+                    }
+                  },
+                  {
+                    "key": "service.name",
+                    "value": {
+                      "stringValue": "iz-world-webapp"
+                    }
+                  }
+                ],
+                "status": {
+                  "code": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

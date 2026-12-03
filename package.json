@@ -12,6 +12,7 @@
     "agent:update": "node agents/update-agent.mjs --once --deploy",
     "agent:update:watch": "node agents/update-agent.mjs --watch --interval 120 --deploy",
     "agent:genkit:test": "node agents/test-genkit.mjs",
+    "journeys": "node journeys/run-journeys.mjs",
     "tunnel": "node agents/tunnel-server.mjs"
   },
   "dependencies": {
