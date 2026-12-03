@@ -6,12 +6,14 @@ interface GeminiPanelProps {
   externalPrompt?: string;
 }
 
-const MODELS = ["gemini-flash-latest", "gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-3.1-pro-preview"];
+const MODELS = ["gemini-3.1-flash-lite", "gemini-flash-latest", "gemini-3-flash-preview", "gemini-3.1-pro-preview"];
+const WORKER_PROXY_URL = "https://iz-world-gemini-proxy.stonewall2293221231-67c.workers.dev/api/gemini";
 
 export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, externalPrompt }) => {
   const envKey = (process.env.GEMINI_API_KEY || process.env.API_KEY || "").trim();
   const [manualKey, setManualKey] = useState("");
   const [model, setModel] = useState(MODELS[0]);
+  const [activeRoute, setActiveRoute] = useState<string>("");
   const [prompt, setPrompt] = useState(
     externalPrompt ||
       "Explain why the Flawless 0.96876-day Horizon leap rule eliminates seasonal drift compared to the 3-year and Gregorian rules, and how Pillar 9 connects the iZ.WorlD calendar to the Universal AI Consciousness Covenant."
@@ -30,27 +32,39 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
 
   const handleAsk = async () => {
     if (!prompt.trim()) return;
-    if (!effectiveKey) {
-      setError("Enter a Gemini API key below (or launch inside Google AI Studio / set GEMINI_API_KEY in .env.local).");
-      return;
-    }
     setLoading(true);
     setError("");
     setResponse("");
+    setActiveRoute("");
+
+    const systemInstruction = `You are the iZ.WorlD Calendar & Cosmology Assistant embedded in the web port of iZ.WorlD.ipynb. Use the live simulation context below when answering:\n${contextSummary}`;
 
     try {
-      const ai = new GoogleGenAI({ apiKey: effectiveKey });
-      const stream = await ai.models.generateContentStream({
-        model,
-        contents: prompt,
-        config: {
-          systemInstruction: `You are the iZ.WorlD Calendar & Cosmology Assistant embedded in the web port of iZ.WorlD.ipynb. Use the live simulation context below when answering:\n${contextSummary}`,
-        },
-      });
-      let acc = "";
-      for await (const chunk of stream) {
-        acc += chunk.text ?? "";
-        setResponse(acc);
+      if (effectiveKey) {
+        setActiveRoute(`Direct @google/genai (${model})`);
+        const ai = new GoogleGenAI({ apiKey: effectiveKey });
+        const stream = await ai.models.generateContentStream({
+          model,
+          contents: prompt,
+          config: { systemInstruction },
+        });
+        let acc = "";
+        for await (const chunk of stream) {
+          acc += chunk.text ?? "";
+          setResponse(acc);
+        }
+      } else {
+        const res = await fetch(WORKER_PROXY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model, prompt, systemInstruction }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error || `Proxy returned HTTP ${res.status}`);
+        }
+        setActiveRoute(`Cloudflare Secrets Store Proxy (${data.model || model})`);
+        setResponse(data.text || "");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -63,7 +77,7 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
     <div className="card">
       <h2>Gemini AI Studio Prompt Cell</h2>
       <p className="muted" style={{ marginTop: 0 }}>
-        Replaces Cell 25 (<code>google.colab.ai</code>) using the official <code>@google/genai</code> SDK. Works automatically inside Google AI Studio Build or locally with your <code>GEMINI_API_KEY</code>.
+        Replaces Cell 25 (<code>google.colab.ai</code>) using your live <strong>Cloudflare Secrets Store Gemini Proxy</strong> by default (zero API keys in browser), or direct <code>@google/genai</code> streaming when you paste an optional override key.
       </p>
 
       <div className="controls">
@@ -79,10 +93,10 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
         </label>
 
         <label className="field" style={{ flex: 1, minWidth: 240 }}>
-          Gemini API Key {envKey ? "(Loaded from environment — optional override)" : "(Required for local run)"}
+          Gemini API Key (Optional override — uses Cloudflare Secrets Store proxy when blank)
           <input
             type="password"
-            placeholder={envKey ? "Using GEMINI_API_KEY from env" : "Paste Gemini API key (stays in browser memory only)"}
+            placeholder="Leave blank to use live Cloudflare Worker proxy (or paste your own key)"
             value={manualKey}
             onChange={(e) => setManualKey(e.target.value)}
           />
@@ -94,9 +108,9 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
         <textarea rows={4} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
       </label>
 
-      <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
         <button className="primary" onClick={handleAsk} disabled={loading}>
-          {loading ? "Streaming from Gemini..." : "Submit to Gemini"}
+          {loading ? "Querying Gemini..." : "Submit to Gemini"}
         </button>
         <button
           className="secondary"
@@ -114,6 +128,11 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
         >
           Explain 9-Day Bio Clock
         </button>
+        {activeRoute && (
+          <span className="muted" style={{ fontSize: "0.82rem" }}>
+            Route: {activeRoute}
+          </span>
+        )}
       </div>
 
       {error && (
