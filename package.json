@@ -19,7 +19,7 @@
   "dependencies": {
     "@genkit-ai/firebase": "^1.44.0",
     "@genkit-ai/googleai": "^1.28.0",
-    "@google/genai": "^1.52.0",
+    "@google/genai": "^3.6.1",
     "firebase": "^13.4.0",
     "genkit": "^1.44.0",
     "react": "^19.0.0",
