@@ -39,7 +39,9 @@ async function runTests() {
   console.log(`[PASS] Live Genkit Flow (${result.model}):\n${result.answer}`);
 }
 
-runTests().catch((err) => {
-  console.error("[FAIL] Genkit test failed:", err?.message || err);
-  process.exit(1);
-});
+runTests()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error("[FAIL] Genkit test failed:", err?.message || err);
+    process.exit(1);
+  });

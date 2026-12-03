@@ -5,6 +5,19 @@
  */
 import { genkit, z } from "genkit";
 import { googleAI } from "@genkit-ai/googleai";
+import { enableFirebaseTelemetry } from "@genkit-ai/firebase";
+
+const hasGcpRuntime = Boolean(
+  process.env.GOOGLE_APPLICATION_CREDENTIALS ||
+    process.env.K_SERVICE ||
+    process.env.FUNCTION_TARGET ||
+    process.env.FIREBASE_TELEMETRY_ENABLED === "true"
+);
+if (hasGcpRuntime) {
+  enableFirebaseTelemetry({
+    projectId: process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT || "tryagain-5d7c2",
+  });
+}
 
 const apiKey = process.env.GOOGLE_GENAI_API_KEY || process.env.GEMINI_API_KEY;
 
