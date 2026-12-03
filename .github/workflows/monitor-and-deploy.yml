@@ -8,6 +8,9 @@ on:
     - cron: "0 */6 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   terraform-validate:
     runs-on: ubuntu-latest
@@ -78,10 +81,10 @@ jobs:
           API_KEY: ""
         run: npm run build
       - name: Deploy to Firebase Hosting
-        if: secrets.FIREBASE_SERVICE_ACCOUNT_GEN_LANG != ''
-        uses: FirebaseExtended/action-hosting-deploy@v0
+        if: secrets.FIREBASE_SERVICE_ACCOUNT_TRYAGAIN_5D7C2 != ''
+        uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GEN_LANG }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TRYAGAIN_5D7C2 }}
           channelId: live
-          projectId: gen-lang-client-0883918808
+          projectId: tryagain-5d7c2

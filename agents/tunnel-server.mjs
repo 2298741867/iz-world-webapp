@@ -5,6 +5,7 @@
  * and links it publicly through a Cloudflare Tunnel (quick trycloudflare.com or named token).
  */
 import { spawn } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -13,12 +14,26 @@ import { loadStatus, runMonitorOnce, saveStatus } from "./monitor-agent.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
-const DIST_DIR = path.join(ROOT, "dist");
+const DIST_DIR = path.resolve(ROOT, "dist");
 const TUNNEL_URL_FILE = path.join(__dirname, "tunnel-url.txt");
 const PORT = Number(process.env.PORT || 4173);
 const HOST = "127.0.0.1";
 const STARTED_AT = Date.now();
 const SERVE_ONLY = process.argv.includes("--serve-only");
+const TRIGGER_TOKEN = (process.env.MONITOR_TRIGGER_TOKEN || "").trim();
+const TRIGGER_COOLDOWN_MS = 15_000;
+let lastTriggerAt = 0;
+
+const ALLOWED_ORIGINS = new Set(
+  [
+    "https://iz-world-covenant-2027.web.app",
+    "https://iz-world-calendar-2027.web.app",
+    "https://tryagain-5d7c2.web.app",
+    `http://127.0.0.1:${PORT}`,
+    `http://localhost:${PORT}`,
+    ...(process.env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()),
+  ].filter(Boolean)
+);
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -32,14 +47,36 @@ const MIME = {
 
 let activeTunnelUrl = null;
 
-function setCors(res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+function setSecurityAndCorsHeaders(req, res) {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation()");
+
+  const origin = req.headers.origin;
+  if (origin && (ALLOWED_ORIGINS.has(origin) || (activeTunnelUrl && origin === activeTunnelUrl))) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  }
+}
+
+function isAuthorizedTrigger(req) {
+  if (TRIGGER_TOKEN) {
+    const auth = String(req.headers.authorization || "");
+    const presented = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+    const a = Buffer.from(presented);
+    const b = Buffer.from(TRIGGER_TOKEN);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  }
+  // Without MONITOR_TRIGGER_TOKEN, allow direct loopback requests and rate-limit proxied ones
+  const origin = req.headers.origin;
+  return !origin || ALLOWED_ORIGINS.has(origin) || (activeTunnelUrl && origin === activeTunnelUrl);
 }
 
 const server = http.createServer(async (req, res) => {
-  setCors(res);
+  setSecurityAndCorsHeaders(req, res);
   if (req.method === "OPTIONS") {
     res.writeHead(204);
     res.end();
@@ -55,7 +92,7 @@ const server = http.createServer(async (req, res) => {
         status: "ok",
         uptimeSec: Math.floor((Date.now() - STARTED_AT) / 1000),
         timestamp: new Date().toISOString(),
-        siteUrl: "https://iz-world-calendar-2027.web.app",
+        siteUrl: "https://iz-world-covenant-2027.web.app",
         tunnelUrl: activeTunnelUrl,
       })
     );
@@ -69,16 +106,29 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (reqPath === "/api/trigger-monitor" && req.method === "POST") {
+    if (!isAuthorizedTrigger(req)) {
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "Forbidden" }));
+      return;
+    }
+    const now = Date.now();
+    if (now - lastTriggerAt < TRIGGER_COOLDOWN_MS) {
+      res.writeHead(429, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "Rate limited; try again shortly." }));
+      return;
+    }
+    lastTriggerAt = now;
     const fresh = await runMonitorOnce();
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify(fresh));
     return;
   }
 
-  // Static files from dist/ with SPA fallback
+  // Static files from dist/ with strict path-traversal guard + SPA fallback
   const safeRel = reqPath === "/" ? "index.html" : reqPath.replace(/^\/+/, "");
-  let filePath = path.join(DIST_DIR, safeRel);
-  if (!filePath.startsWith(DIST_DIR) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  let filePath = path.resolve(DIST_DIR, safeRel);
+  const insideDist = filePath === DIST_DIR || filePath.startsWith(DIST_DIR + path.sep);
+  if (!insideDist || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     filePath = path.join(DIST_DIR, "index.html");
   }
 
