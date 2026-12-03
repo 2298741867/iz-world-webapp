@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "iz-world-calendar-2027",
+    "site": "iz-world-covenant-2027",
     "public": "dist",
     "ignore": [
       "firebase.json",
