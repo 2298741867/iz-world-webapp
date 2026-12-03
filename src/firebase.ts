@@ -10,3 +10,17 @@ const firebaseConfig = {
 };
 
 export const firebaseApp = initializeApp(firebaseConfig);
+
+const planningWithAiFirebaseConfig = {
+  apiKey: "AIzaSyAAIoqY1xOAD64T4gFPu6syTrSEAnWyTuo",
+  authDomain: "planning-with-ai-71c8c.firebaseapp.com",
+  projectId: "planning-with-ai-71c8c",
+  storageBucket: "planning-with-ai-71c8c.firebasestorage.app",
+  messagingSenderId: "454915469271",
+  appId: "1:454915469271:web:e6790a6585d8eef222a592",
+};
+
+export const planningWithAiApp = initializeApp(
+  planningWithAiFirebaseConfig,
+  "planning-with-ai"
+);
