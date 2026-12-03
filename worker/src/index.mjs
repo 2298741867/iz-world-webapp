@@ -101,33 +101,59 @@ export default {
           : {}),
       };
 
-      const upstream = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey,
-          },
-          body: JSON.stringify(payload),
-        }
+      const candidates = [model, "gemini-3-flash-preview", "gemini-3.1-flash-lite", "gemini-flash-latest"].filter(
+        (m, idx, arr) => ALLOWED_MODELS.has(m) && arr.indexOf(m) === idx
       );
 
-      const data = await upstream.json();
-      if (!upstream.ok) {
-        return new Response(
-          JSON.stringify({ error: data?.error?.message || "Upstream Gemini API error", model }),
-          { status: upstream.status, headers }
-        );
+      let lastStatus = 502;
+      let lastError = "Upstream Gemini API error";
+      for (const candidate of candidates) {
+        try {
+          const upstream = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(candidate)}:generateContent`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": apiKey,
+              },
+              body: JSON.stringify(payload),
+              signal: AbortSignal.timeout(20000),
+            }
+          );
+
+          const rawText = await upstream.text();
+          let data = null;
+          try {
+            data = JSON.parse(rawText);
+          } catch {
+            data = null;
+          }
+
+          if (upstream.ok && data) {
+            const text =
+              data?.candidates?.[0]?.content?.parts
+                ?.map((p) => p.text || "")
+                .join("")
+                .trim() || "";
+            return new Response(JSON.stringify({ text, model: candidate }), { status: 200, headers });
+          }
+
+          lastStatus = upstream.status || 502;
+          lastError = data?.error?.message || `Upstream HTTP ${lastStatus}`;
+          if (lastStatus !== 429 && lastStatus !== 503 && lastStatus !== 504 && lastStatus !== 404) {
+            break;
+          }
+        } catch (err) {
+          lastStatus = 504;
+          lastError = err instanceof Error ? err.message : "Upstream request failed";
+        }
       }
 
-      const text =
-        data?.candidates?.[0]?.content?.parts
-          ?.map((p) => p.text || "")
-          .join("")
-          .trim() || "";
-
-      return new Response(JSON.stringify({ text, model }), { status: 200, headers });
+      return new Response(JSON.stringify({ error: lastError, model }), {
+        status: lastStatus,
+        headers,
+      });
     }
 
     return new Response(JSON.stringify({ error: "Not found" }), { status: 404, headers });
