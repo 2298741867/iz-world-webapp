@@ -8,7 +8,7 @@ terraform {
     organization = "Izzianity"
 
     workspaces {
-      name = "Izzian-Way"
+      name = "iZZian-truth"
     }
   }
 
