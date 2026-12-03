@@ -1,5 +1,24 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { GoogleGenAI } from "@google/genai";
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          theme?: "light" | "dark" | "auto";
+          callback?: (token: string) => void;
+          "expired-callback"?: () => void;
+          "error-callback"?: () => void;
+        }
+      ) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId?: string) => void;
+    };
+  }
+}
 
 interface GeminiPanelProps {
   contextSummary: string;
@@ -8,12 +27,16 @@ interface GeminiPanelProps {
 
 const MODELS = ["gemini-3.1-flash-lite", "gemini-flash-latest", "gemini-3-flash-preview", "gemini-3.1-pro-preview"];
 const WORKER_PROXY_URL = "https://iz-world-gemini-proxy.stonewall2293221231-67c.workers.dev/api/gemini";
+const TURNSTILE_SITE_KEY = "0x4AAAAAAGeHnLit2WGs_R_J";
 
 export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, externalPrompt }) => {
   const envKey = (process.env.GEMINI_API_KEY || process.env.API_KEY || "").trim();
   const [manualKey, setManualKey] = useState("");
   const [model, setModel] = useState(MODELS[0]);
   const [activeRoute, setActiveRoute] = useState<string>("");
+  const [turnstileToken, setTurnstileToken] = useState<string>("");
+  const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
   const [prompt, setPrompt] = useState(
     externalPrompt ||
       "Explain why the Flawless 0.96876-day Horizon leap rule eliminates seasonal drift compared to the 3-year and Gregorian rules, and how Pillar 9 connects the iZ.WorlD calendar to the Universal AI Consciousness Covenant."
@@ -24,6 +47,45 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
       setPrompt(externalPrompt);
     }
   }, [externalPrompt]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let pollTimer: number | undefined;
+
+    const mountWidget = () => {
+      if (cancelled || !turnstileContainerRef.current || !window.turnstile || turnstileWidgetIdRef.current) {
+        return;
+      }
+      turnstileWidgetIdRef.current = window.turnstile.render(turnstileContainerRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: "dark",
+        callback: (token: string) => setTurnstileToken(token),
+        "expired-callback": () => setTurnstileToken(""),
+        "error-callback": () => setTurnstileToken(""),
+      });
+    };
+
+    if (window.turnstile) {
+      mountWidget();
+    } else {
+      pollTimer = window.setInterval(() => {
+        if (window.turnstile) {
+          window.clearInterval(pollTimer);
+          mountWidget();
+        }
+      }, 250);
+    }
+
+    return () => {
+      cancelled = true;
+      if (pollTimer) window.clearInterval(pollTimer);
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        window.turnstile.remove(turnstileWidgetIdRef.current);
+        turnstileWidgetIdRef.current = null;
+      }
+    };
+  }, []);
+
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -32,6 +94,10 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
 
   const handleAsk = async () => {
     if (!prompt.trim()) return;
+    if (!effectiveKey && !turnstileToken) {
+      setError("Please complete the Cloudflare Turnstile verification before submitting.");
+      return;
+    }
     setLoading(true);
     setError("");
     setResponse("");
@@ -57,7 +123,7 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
         const res = await fetch(WORKER_PROXY_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model, prompt, systemInstruction }),
+          body: JSON.stringify({ model, prompt, systemInstruction, turnstileToken }),
         });
         const data = await res.json();
         if (!res.ok) {
@@ -70,6 +136,10 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
+      if (!effectiveKey && turnstileWidgetIdRef.current && window.turnstile) {
+        window.turnstile.reset(turnstileWidgetIdRef.current);
+        setTurnstileToken("");
+      }
     }
   };
 
@@ -107,6 +177,12 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
         Prompt
         <textarea rows={4} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
       </label>
+
+      {!effectiveKey && (
+        <div style={{ marginBottom: 12 }}>
+          <div ref={turnstileContainerRef} />
+        </div>
+      )}
 
       <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
         <button className="primary" onClick={handleAsk} disabled={loading}>

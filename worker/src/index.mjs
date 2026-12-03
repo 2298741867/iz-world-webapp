@@ -56,6 +56,7 @@ export default {
           status: "ok",
           service: "iz-world-gemini-proxy",
           secretsStoreBound: Boolean(env.GEMINI_API_KEY && env.JWT_SECRET),
+          turnstileEnforced: Boolean(env.TURNSTILE_SECRET_KEY),
           timestamp: new Date().toISOString(),
         }),
         { status: 200, headers }
@@ -72,6 +73,47 @@ export default {
         body = await request.json();
       } catch {
         return new Response(JSON.stringify({ error: "Invalid JSON body" }), { status: 400, headers });
+      }
+
+      // Enforce Cloudflare Turnstile verification when TURNSTILE_SECRET_KEY is bound
+      if (env.TURNSTILE_SECRET_KEY) {
+        const turnstileSecret = await env.TURNSTILE_SECRET_KEY.get();
+        const turnstileToken = typeof body?.turnstileToken === "string" ? body.turnstileToken.trim() : "";
+        if (!turnstileSecret) {
+          return new Response(JSON.stringify({ error: "Turnstile secret unavailable" }), {
+            status: 503,
+            headers,
+          });
+        }
+        if (!turnstileToken) {
+          return new Response(JSON.stringify({ error: "Turnstile verification required." }), {
+            status: 403,
+            headers,
+          });
+        }
+        const form = new URLSearchParams({
+          secret: turnstileSecret,
+          response: turnstileToken,
+        });
+        const remoteIp = request.headers.get("CF-Connecting-IP");
+        if (remoteIp) form.set("remoteip", remoteIp);
+
+        const verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: form.toString(),
+          signal: AbortSignal.timeout(10000),
+        });
+        const verifyData = await verifyRes.json().catch(() => null);
+        if (!verifyRes.ok || !verifyData?.success) {
+          return new Response(
+            JSON.stringify({
+              error: "Turnstile verification failed. Please complete the challenge and retry.",
+              codes: verifyData?.["error-codes"] || [],
+            }),
+            { status: 403, headers }
+          );
+        }
       }
 
       const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";

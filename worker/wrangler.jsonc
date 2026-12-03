@@ -16,6 +16,11 @@
       "binding": "JWT_SECRET",
       "store_id": "dd190bdc11f346fbacd2d8f3cff91fb6",
       "secret_name": "JWT_SECRET"
+    },
+    {
+      "binding": "TURNSTILE_SECRET_KEY",
+      "store_id": "dd190bdc11f346fbacd2d8f3cff91fb6",
+      "secret_name": "TURNSTILE_SECRET_KEY"
     }
   ]
 }
