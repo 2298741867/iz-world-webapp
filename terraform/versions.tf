@@ -2,7 +2,15 @@
 # Copyright 2026 Izzuddin Stonewall Slaton (with Gemini)
 
 terraform {
-  required_version = ">= 1.11.0"
+  required_version = "1.17.3"
+
+  cloud {
+    organization = "Izzianity"
+
+    workspaces {
+      name = "Izzian-Way"
+    }
+  }
 
   required_providers {
     google = {
