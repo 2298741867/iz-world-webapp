@@ -13,6 +13,7 @@
     "agent:update:watch": "node agents/update-agent.mjs --watch --interval 120 --deploy",
     "agent:genkit:test": "node agents/test-genkit.mjs",
     "journeys": "node journeys/run-journeys.mjs",
+    "agent:backup:drive": "python3 agents/backup-to-drive.py",
     "tunnel": "node agents/tunnel-server.mjs"
   },
   "dependencies": {
