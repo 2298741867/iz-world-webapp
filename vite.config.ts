@@ -11,6 +11,9 @@ export default defineConfig(() => {
       "process.env.GEMINI_API_KEY": JSON.stringify(""),
     },
     build: {
+      // LightningCSS (Vite 8 default) does not yet parse CSS Anchor Positioning
+      // `@container anchored(fallback: flip-block)` queries in src/styles.css.
+      cssMinify: false,
       rollupOptions: {
         output: {
           manualChunks(id) {
