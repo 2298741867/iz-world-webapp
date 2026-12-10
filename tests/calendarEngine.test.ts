@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import {
+  CORE_DAYS,
+  FLAWLESS_LEAP_FRACTION,
+  TROPICAL_YEAR_DAYS,
+  generateYearSchedule,
+  getFractionalDayBreakdown,
+  getHorizonLength,
+  isLeapYear,
+  parseCsvText,
+  runFiftyYearAnalysis,
+  runMillenniumSimulation,
+  runThreeMillenniaDrift,
+} from "../src/calendarEngine";
+
+describe("iZ.WorlD calendarEngine", () => {
+  it("computes standard and leap year Horizon durations accurately", () => {
+    expect(CORE_DAYS).toBe(352);
+    expect(isLeapYear(2027, "gregorian")).toBe(false);
+    expect(isLeapYear(2028, "gregorian")).toBe(true);
+    expect(isLeapYear(2100, "gregorian")).toBe(false);
+    expect(isLeapYear(2400, "gregorian")).toBe(true);
+
+    expect(getHorizonLength(2027, "gregorian")).toBe(13);
+    expect(getHorizonLength(2028, "gregorian")).toBe(14);
+    expect(getHorizonLength(2028, "flawless")).toBeCloseTo(13 + FLAWLESS_LEAP_FRACTION, 5);
+  });
+
+  it("generates a full 365-day standard schedule and 366-day leap schedule", () => {
+    const std = generateYearSchedule(2027, "gregorian", "classic", true);
+    const leap = generateYearSchedule(2028, "gregorian", "classic", true);
+    expect(std.length).toBe(365);
+    expect(leap.length).toBe(366);
+    expect(std.filter((d) => d.monthIndex === 12).length).toBe(13);
+    expect(leap.filter((d) => d.monthIndex === 12).length).toBe(14);
+  });
+
+  it("breaks down the flawless leap fraction into hours, minutes, and seconds", () => {
+    const breakdown = getFractionalDayBreakdown(FLAWLESS_LEAP_FRACTION);
+    expect(breakdown.hours).toBe(23);
+    expect(breakdown.minutes).toBe(15);
+    expect(breakdown.seconds).toBeCloseTo(0.86, 1);
+    expect(TROPICAL_YEAR_DAYS).toBeCloseTo(365.24219, 5);
+  });
+
+  it("runs 50-year, 1,000-year, and 3,000-year drift simulations with zero flawless drift", () => {
+    const fifty = runFiftyYearAnalysis(2027, 50);
+    expect(fifty.totalHd27).toBeGreaterThan(0);
+    expect(fifty.totalIz28).toBeGreaterThan(0);
+
+    const mill = runMillenniumSimulation(2027, 1000);
+    expect(mill.totalDaysStd).toBeGreaterThan(365000);
+    expect(mill.totalDaysCust).toBeGreaterThan(mill.totalDaysStd);
+
+    const drift = runThreeMillenniaDrift(2027, 3000);
+    const last = drift.milestones[drift.milestones.length - 1];
+    expect(Math.abs(last.flawless)).toBeLessThan(0.01);
+    expect(Math.abs(last.custom3y)).toBeGreaterThan(Math.abs(last.gregorian));
+  });
+
+  it("parses CSV text and computes numeric column summary", () => {
+    const csv = "name,value\nalpha,10\nbeta,20\ngamma,30\n";
+    const parsed = parseCsvText(csv);
+    expect(parsed.headers).toEqual(["name", "value"]);
+    expect(parsed.rows.length).toBe(3);
+    expect(parsed.numericColumns[0]?.column).toBe("value");
+    expect(parsed.numericColumns[0]?.mean).toBe(20);
+  });
+});

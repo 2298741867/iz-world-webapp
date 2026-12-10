@@ -3,6 +3,8 @@ name: iZ.WorlD Monitor & Auto-Update Agent
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   schedule:
     # Monitor live Firebase site every 6 hours
     - cron: "0 */6 * * *"
@@ -16,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
@@ -40,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -55,6 +57,9 @@ jobs:
           GEMINI_API_KEY: ""
           API_KEY: ""
         run: npm run build
+
+      - name: Run unit test suite
+        run: npm test
 
       - name: Run Monitor Agent against live Firebase Hosting site
         run: node agents/monitor-agent.mjs --once
@@ -71,17 +76,29 @@ jobs:
     if: github.event_name == 'push' && vars.FIREBASE_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - run: npm ci
+      - name: Refresh static monitor snapshot
+        run: node agents/monitor-agent.mjs --once || true
       - env:
           GEMINI_API_KEY: ""
           API_KEY: ""
         run: npm run build
+      - name: Check Firebase deploy secret
+        id: check_secret
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TRYAGAIN_5D7C2 }}
+        run: |
+          if [ -n "$FIREBASE_SA" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Deploy to Firebase Hosting
-        if: secrets.FIREBASE_SERVICE_ACCOUNT_TRYAGAIN_5D7C2 != ''
+        if: steps.check_secret.outputs.configured == 'true'
         uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}

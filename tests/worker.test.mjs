@@ -1,0 +1,91 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import worker, { checkRateLimit, resetRateLimits } from "../worker/src/index.mjs";
+
+describe("Cloudflare Worker Gemini Proxy", () => {
+  beforeEach(() => {
+    resetRateLimits();
+  });
+
+  it("responds to GET /health with secret binding metadata", async () => {
+    const req = new Request("https://proxy.example/health", { method: "GET" });
+    const res = await worker.fetch(req, {
+      GEMINI_API_KEY: { get: async () => "test-key" },
+      TURNSTILE_SECRET_KEY: { get: async () => "turnstile-secret" },
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.status).toBe("ok");
+    expect(body.secretsStoreBound).toBe(true);
+    expect(body.turnstileEnforced).toBe(true);
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(res.headers.get("X-Frame-Options")).toBe("DENY");
+  });
+
+  it("rejects POST /api/gemini when Origin header is missing or disallowed", async () => {
+    const noOriginReq = new Request("https://proxy.example/api/gemini", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: "hello" }),
+    });
+    const noOriginRes = await worker.fetch(noOriginReq, {});
+    expect(noOriginRes.status).toBe(403);
+
+    const badOriginReq = new Request("https://proxy.example/api/gemini", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://evil.example.com",
+      },
+      body: JSON.stringify({ prompt: "hello" }),
+    });
+    const badOriginRes = await worker.fetch(badOriginReq, {});
+    expect(badOriginRes.status).toBe(403);
+  });
+
+  it("enforces per-IP sliding-window rate limits", () => {
+    const base = 1_700_000_000_000;
+    for (let i = 0; i < 20; i++) {
+      expect(checkRateLimit("203.0.113.10", base + i * 100).allowed).toBe(true);
+    }
+    const blocked = checkRateLimit("203.0.113.10", base + 5000);
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.retryAfterSec).toBeGreaterThan(0);
+
+    // Different IP is unaffected
+    expect(checkRateLimit("203.0.113.11", base + 5000).allowed).toBe(true);
+    // Original IP recovers after window expires
+    expect(checkRateLimit("203.0.113.10", base + 65_000).allowed).toBe(true);
+  });
+
+  it("requires Turnstile token when TURNSTILE_SECRET_KEY is bound", async () => {
+    const req = new Request("https://proxy.example/api/gemini", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://tryagain-5d7c2.web.app",
+        "CF-Connecting-IP": "198.51.100.5",
+      },
+      body: JSON.stringify({ prompt: "hello" }),
+    });
+    const res = await worker.fetch(req, {
+      TURNSTILE_SECRET_KEY: { get: async () => "secret" },
+    });
+    expect(res.status).toBe(403);
+    const body = await res.json();
+    expect(body.error).toContain("Turnstile");
+  });
+
+  it("rejects empty prompts with 400", async () => {
+    const req = new Request("https://proxy.example/api/gemini", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://tryagain-5d7c2.web.app",
+        "CF-Connecting-IP": "198.51.100.6",
+      },
+      body: JSON.stringify({ prompt: "   " }),
+    });
+    const res = await worker.fetch(req, {});
+    expect(res.status).toBe(400);
+  });
+});

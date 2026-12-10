@@ -10,5 +10,17 @@ export default defineConfig(() => {
       "process.env.API_KEY": JSON.stringify(""),
       "process.env.GEMINI_API_KEY": JSON.stringify(""),
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes("node_modules")) return;
+            if (id.includes("firebase") || id.includes("@firebase")) return "vendor-firebase";
+            if (id.includes("@google/genai")) return "vendor-genai";
+            if (id.includes("react-dom") || id.includes("/react/") || id.includes("scheduler")) return "vendor-react";
+          },
+        },
+      },
+    },
   };
 });

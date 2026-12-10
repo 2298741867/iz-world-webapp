@@ -7,6 +7,11 @@ dist/
 firebase-debug*.log
 agents/tunnel.log
 agents/.last-build-hash
+agents/status.json
+public/agent-status.json
+agents/__pycache__/
+__pycache__/
+*.pyc
 *.bak
 
 # Terraform

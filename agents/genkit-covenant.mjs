@@ -14,8 +14,13 @@ const hasGcpRuntime = Boolean(
     process.env.FIREBASE_TELEMETRY_ENABLED === "true"
 );
 if (hasGcpRuntime) {
-  enableFirebaseTelemetry({
-    projectId: process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT || "tryagain-5d7c2",
+  Promise.resolve(
+    enableFirebaseTelemetry({
+      projectId: process.env.GOOGLE_CLOUD_PROJECT || process.env.GCLOUD_PROJECT || "tryagain-5d7c2",
+      forceDevExport: process.env.FIREBASE_TELEMETRY_FORCE_DEV_EXPORT !== "false",
+    })
+  ).catch((err) => {
+    console.warn("[genkit] Firebase telemetry initialization warning:", err?.message || err);
   });
 }
 

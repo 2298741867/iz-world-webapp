@@ -5,7 +5,7 @@
  * Reads GEMINI_API_KEY securely from Cloudflare Secrets Store (never exposed to browsers).
  */
 
-const ALLOWED_ORIGINS = new Set([
+export const ALLOWED_ORIGINS = new Set([
   "https://iz-world-covenant-2027.web.app",
   "https://iz-world-calendar-2027.web.app",
   "https://tryagain-5d7c2.web.app",
@@ -15,7 +15,7 @@ const ALLOWED_ORIGINS = new Set([
   "http://localhost:5173",
 ]);
 
-const ALLOWED_MODELS = new Set([
+export const ALLOWED_MODELS = new Set([
   "gemini-flash-latest",
   "gemini-3.1-flash-lite",
   "gemini-3-flash-preview",
@@ -23,8 +23,43 @@ const ALLOWED_MODELS = new Set([
 ]);
 
 const MAX_PROMPT_CHARS = 16000;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 20;
+const MAX_RATE_LIMIT_KEYS = 1000;
+const rateLimitBuckets = new Map();
 
-function makeHeaders(origin) {
+export function resetRateLimits() {
+  rateLimitBuckets.clear();
+}
+
+export function checkRateLimit(clientKey, now = Date.now()) {
+  if (rateLimitBuckets.size >= MAX_RATE_LIMIT_KEYS && !rateLimitBuckets.has(clientKey)) {
+    for (const [key, timestamps] of rateLimitBuckets.entries()) {
+      const recent = timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+      if (recent.length === 0) {
+        rateLimitBuckets.delete(key);
+      } else {
+        rateLimitBuckets.set(key, recent);
+      }
+    }
+    if (rateLimitBuckets.size >= MAX_RATE_LIMIT_KEYS) {
+      const oldestKey = rateLimitBuckets.keys().next().value;
+      if (oldestKey !== undefined) rateLimitBuckets.delete(oldestKey);
+    }
+  }
+
+  const timestamps = (rateLimitBuckets.get(clientKey) || []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  if (timestamps.length >= RATE_LIMIT_MAX_REQUESTS) {
+    rateLimitBuckets.set(clientKey, timestamps);
+    const retryAfterSec = Math.max(1, Math.ceil((RATE_LIMIT_WINDOW_MS - (now - timestamps[0])) / 1000));
+    return { allowed: false, retryAfterSec };
+  }
+  timestamps.push(now);
+  rateLimitBuckets.set(clientKey, timestamps);
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+export function makeHeaders(origin) {
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",
     "X-Content-Type-Options": "nosniff",
@@ -55,7 +90,8 @@ export default {
         JSON.stringify({
           status: "ok",
           service: "iz-world-gemini-proxy",
-          secretsStoreBound: Boolean(env.GEMINI_API_KEY && env.JWT_SECRET),
+          secretsStoreBound: Boolean(env.GEMINI_API_KEY),
+          jwtSecretBound: Boolean(env.JWT_SECRET),
           turnstileEnforced: Boolean(env.TURNSTILE_SECRET_KEY),
           timestamp: new Date().toISOString(),
         }),
@@ -64,8 +100,18 @@ export default {
     }
 
     if (request.method === "POST" && url.pathname === "/api/gemini") {
-      if (origin && !ALLOWED_ORIGINS.has(origin)) {
+      if (!origin || !ALLOWED_ORIGINS.has(origin)) {
         return new Response(JSON.stringify({ error: "Origin not allowed" }), { status: 403, headers });
+      }
+
+      const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+      const rate = checkRateLimit(clientIp);
+      if (!rate.allowed) {
+        headers.set("Retry-After", String(rate.retryAfterSec));
+        return new Response(
+          JSON.stringify({ error: "Rate limit exceeded. Please retry shortly." }),
+          { status: 429, headers }
+        );
       }
 
       let body;
