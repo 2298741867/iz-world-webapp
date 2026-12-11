@@ -17,7 +17,7 @@ const STATUS_PATH = path.join(__dirname, "status.json");
 const PUBLIC_STATUS_PATH = path.join(ROOT, "public", "agent-status.json");
 const TUNNEL_URL_PATH = path.join(__dirname, "tunnel-url.txt");
 
-const LIVE_URL = process.env.MONITOR_URL || "https://iz-world-calendar-2027.web.app";
+const LIVE_URL = process.env.MONITOR_URL || "https://gen-lang-client-0106820800.web.app";
 const LOCAL_URL = process.env.LOCAL_URL || "http://127.0.0.1:4173/api/health";
 
 async function probeUrl(url, expectText) {

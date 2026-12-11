@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "iz-world-covenant-2027",
+    "site": "gen-lang-client-0106820800",
     "public": "dist",
     "ignore": [
       "firebase.json",
