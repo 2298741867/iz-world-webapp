@@ -18,6 +18,7 @@ QUOTA_PROJECT = "gen-lang-client-0883918808"
 INCLUDE_ITEMS = [
     "AGENTS.md",
     "AI_STUDIO_PROMPT.md",
+    "README.md",
     "firebase.json",
     ".firebaserc",
     ".gitignore",
@@ -30,9 +31,12 @@ INCLUDE_ITEMS = [
     ".github",
     "agents",
     "dist",
+    "journeys",
     "public",
     "src",
     "terraform",
+    "tests",
+    "worker",
 ]
 
 SKIP_PARTS = {".terraform", "node_modules", ".git", "__pycache__"}
