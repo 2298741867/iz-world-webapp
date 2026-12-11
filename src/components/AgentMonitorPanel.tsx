@@ -32,6 +32,17 @@ interface AgentStatus {
   history: HistoryEntry[];
 }
 
+const BASE_URL = import.meta.env.BASE_URL || "/";
+
+function isSafeHttpUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 export const AgentMonitorPanel: React.FC = () => {
   const [status, setStatus] = useState<AgentStatus | null>(null);
   const [tunnelInput, setTunnelInput] = useState<string>("");
@@ -68,12 +79,12 @@ export const AgentMonitorPanel: React.FC = () => {
       }
 
       // Fallback to deployed static telemetry JSON from public/agent-status.json
-      const snap = await fetch("/agent-status.json");
+      const snap = await fetch(`${BASE_URL}agent-status.json`);
       if (snap.ok) {
         const data: AgentStatus = await snap.json();
         setStatus(data);
         if (data.tunnelUrl && !tunnelInput) setTunnelInput(data.tunnelUrl);
-        setSourceLabel("Firebase Hosting snapshot (/agent-status.json)");
+        setSourceLabel("Static Hosting snapshot (agent-status.json)");
       }
     } catch (err) {
       setMsg(err instanceof Error ? err.message : String(err));
@@ -101,7 +112,7 @@ export const AgentMonitorPanel: React.FC = () => {
         }
       }
       // In-browser probe of current site origin
-      const r = await fetch("/", { cache: "no-store" });
+      const r = await fetch(BASE_URL, { cache: "no-store" });
       setLiveBrowserLatency(Math.round(performance.now() - start));
       setMsg(`In-browser probe returned HTTP ${r.status} in ${Math.round(performance.now() - start)}ms.`);
     } catch (err) {
@@ -116,6 +127,7 @@ export const AgentMonitorPanel: React.FC = () => {
   }, []);
 
   const activeTunnel = tunnelInput.trim() || status?.tunnelUrl || "";
+  const safeTunnelUrl = isSafeHttpUrl(activeTunnel) ? activeTunnel : "";
 
   return (
     <>
@@ -153,9 +165,9 @@ export const AgentMonitorPanel: React.FC = () => {
               {activeTunnel ? "LINKED" : "STANDBY"}
             </div>
             <div className="stat-sub" style={{ wordBreak: "break-all" }}>
-              {activeTunnel ? (
-                <a href={activeTunnel} target="_blank" rel="noopener noreferrer" style={{ color: "#38bdf8" }}>
-                  {activeTunnel}
+              {safeTunnelUrl ? (
+                <a href={safeTunnelUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#38bdf8" }}>
+                  {safeTunnelUrl}
                 </a>
               ) : (
                 "Run npm run tunnel on Termux"

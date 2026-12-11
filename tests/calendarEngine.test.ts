@@ -11,6 +11,7 @@ import {
   runFiftyYearAnalysis,
   runMillenniumSimulation,
   runThreeMillenniaDrift,
+  welchTTest,
 } from "../src/calendarEngine";
 
 describe("iZ.WorlD calendarEngine", () => {
@@ -65,5 +66,16 @@ describe("iZ.WorlD calendarEngine", () => {
     expect(parsed.rows.length).toBe(3);
     expect(parsed.numericColumns[0]?.column).toBe("value");
     expect(parsed.numericColumns[0]?.mean).toBe(20);
+  });
+
+  it("handles small-sample Welch t-test inputs safely without NaN", () => {
+    const empty = welchTTest([], [1, 2]);
+    expect(Number.isNaN(empty.tStat)).toBe(false);
+    expect(empty.pVal).toBe(1);
+
+    const single = welchTTest([5], [5, 6]);
+    expect(Number.isNaN(single.tStat)).toBe(false);
+    expect(single.mean1).toBe(5);
+    expect(single.pVal).toBe(1);
   });
 });

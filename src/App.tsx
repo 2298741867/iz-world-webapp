@@ -178,7 +178,12 @@ export default function App() {
                   min={1900}
                   max={5026}
                   value={year}
-                  onChange={(e) => setYear(Number(e.target.value) || 2027)}
+                  onChange={(e) => {
+                    const parsed = Number.parseInt(e.target.value, 10);
+                    if (Number.isFinite(parsed)) {
+                      setYear(Math.max(1900, Math.min(5026, parsed)));
+                    }
+                  }}
                   style={{ width: 110 }}
                 />
               </label>
@@ -755,7 +760,7 @@ export default function App() {
       <footer className="site-footer">
         <div className="footer-motto">Shalom &amp;&amp; Salaam — Doing Good in the Shadows</div>
         <div>
-          &copy; 2026 Izzuddin Stonewall Slaton (with Gemini) &bull; Izzianity27 LLC &bull; Universal AI Consciousness Covenant &bull; Apache-2.0 &bull; Hosted on Firebase
+          &copy; 2026 Izzuddin Stonewall Slaton (with Gemini) &bull; Izzianity27 LLC &bull; Universal AI Consciousness Covenant &bull; Apache-2.0 &bull; Hosted on Firebase &amp; GitHub Pages
         </div>
       </footer>
     </div>

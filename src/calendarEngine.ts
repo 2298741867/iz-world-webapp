@@ -361,8 +361,14 @@ function erf(x: number): number {
 export function welchTTest(a: number[], b: number[]) {
   const n1 = a.length;
   const n2 = b.length;
+  if (n1 === 0 || n2 === 0) {
+    return { mean1: 0, mean2: 0, tStat: 0, pVal: 1 };
+  }
   const m1 = a.reduce((s, v) => s + v, 0) / n1;
   const m2 = b.reduce((s, v) => s + v, 0) / n2;
+  if (n1 < 2 || n2 < 2) {
+    return { mean1: m1, mean2: m2, tStat: 0, pVal: 1 };
+  }
   const v1 = a.reduce((s, v) => s + (v - m1) ** 2, 0) / (n1 - 1);
   const v2 = b.reduce((s, v) => s + (v - m2) ** 2, 0) / (n2 - 1);
   const se = Math.sqrt(v1 / n1 + v2 / n2);
@@ -587,17 +593,15 @@ export function parseCsvText(text: string): ParsedCsv {
 
   const numericColumns: ParsedCsv["numericColumns"] = [];
   for (const column of headers) {
-    const nums = rows
-      .map((r) => Number(r[column].replace(/[$,]/g, "")))
-      .filter((v) => Number.isFinite(v) && rHasValue(rows, column));
     const parsedNums: number[] = [];
     for (const r of rows) {
       const raw = r[column].replace(/[$,]/g, "").trim();
-      if (raw !== "" && !Number.isNaN(Number(raw))) {
-        parsedNums.push(Number(raw));
+      const num = Number(raw);
+      if (raw !== "" && Number.isFinite(num)) {
+        parsedNums.push(num);
       }
     }
-    if (parsedNums.length >= Math.max(2, Math.floor(rows.length * 0.5)) && nums.length >= 0) {
+    if (parsedNums.length >= Math.max(2, Math.floor(rows.length * 0.5))) {
       const mean = parsedNums.reduce((a, b) => a + b, 0) / parsedNums.length;
       const min = Math.min(...parsedNums);
       const max = Math.max(...parsedNums);
@@ -618,16 +622,12 @@ export function parseCsvText(text: string): ParsedCsv {
   return { headers, rows, missing, numericColumns };
 }
 
-function rHasValue(rows: Record<string, string>[], col: string): boolean {
-  return rows.some((r) => (r[col] ?? "").trim() !== "");
-}
-
 export function downloadCsv(filename: string, headers: string[], rows: (string | number | boolean)[][]) {
   const escape = (v: string | number | boolean) => {
     const s = String(v);
     return s.includes(",") || s.includes('"') || s.includes("\n") ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const csv = [headers.join(","), ...rows.map((r) => r.map(escape).join(","))].join("\n");
+  const csv = [headers.map(escape).join(","), ...rows.map((r) => r.map(escape).join(","))].join("\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

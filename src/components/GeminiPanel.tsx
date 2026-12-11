@@ -48,7 +48,23 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
     }
   }, [externalPrompt]);
 
+  const [response, setResponse] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const effectiveKey = manualKey.trim() || envKey;
+  const needsTurnstile = !effectiveKey;
+
   useEffect(() => {
+    if (!needsTurnstile) {
+      if (turnstileWidgetIdRef.current && window.turnstile) {
+        window.turnstile.remove(turnstileWidgetIdRef.current);
+        turnstileWidgetIdRef.current = null;
+      }
+      setTurnstileToken("");
+      return;
+    }
+
     let cancelled = false;
     let pollTimer: number | undefined;
 
@@ -84,13 +100,7 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
         turnstileWidgetIdRef.current = null;
       }
     };
-  }, []);
-
-  const [response, setResponse] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  const effectiveKey = manualKey.trim() || envKey;
+  }, [needsTurnstile]);
 
   const handleAsk = async () => {
     if (!prompt.trim()) return;
@@ -125,12 +135,12 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ model, prompt, systemInstruction, turnstileToken }),
         });
-        const data = await res.json();
+        const data = (await res.json().catch(() => null)) as { error?: string; model?: string; text?: string } | null;
         if (!res.ok) {
           throw new Error(data?.error || `Proxy returned HTTP ${res.status}`);
         }
-        setActiveRoute(`Cloudflare Secrets Store Proxy (${data.model || model})`);
-        setResponse(data.text || "");
+        setActiveRoute(`Cloudflare Secrets Store Proxy (${data?.model || model})`);
+        setResponse(data?.text || "");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

@@ -4,7 +4,9 @@ import react from "@vitejs/plugin-react";
 export default defineConfig(() => {
   // Security: Never statically inline GEMINI_API_KEY / API_KEY into client
   // bundles. Users supply keys at runtime in browser memory via GeminiPanel.
+  const base = process.env.VITE_BASE_PATH || "/";
   return {
+    base,
     plugins: [react()],
     define: {
       "process.env.API_KEY": JSON.stringify(""),

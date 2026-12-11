@@ -26,9 +26,12 @@ let lastTriggerAt = 0;
 
 const ALLOWED_ORIGINS = new Set(
   [
+    "https://gen-lang-client-0106820800.web.app",
+    "https://gen-lang-client-0106820800.firebaseapp.com",
     "https://iz-world-covenant-2027.web.app",
     "https://iz-world-calendar-2027.web.app",
     "https://tryagain-5d7c2.web.app",
+    "https://2298741867.github.io",
     `http://127.0.0.1:${PORT}`,
     `http://localhost:${PORT}`,
     ...(process.env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()),
@@ -51,7 +54,7 @@ function setSecurityAndCorsHeaders(req, res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation()");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
 
   const origin = req.headers.origin;
   if (origin && (ALLOWED_ORIGINS.has(origin) || (activeTunnelUrl && origin === activeTunnelUrl))) {
@@ -76,71 +79,78 @@ function isAuthorizedTrigger(req) {
 }
 
 const server = http.createServer(async (req, res) => {
-  setSecurityAndCorsHeaders(req, res);
-  if (req.method === "OPTIONS") {
-    res.writeHead(204);
-    res.end();
-    return;
-  }
-
-  const reqPath = (req.url || "/").split("?")[0];
-
-  if (reqPath === "/api/health") {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(
-      JSON.stringify({
-        status: "ok",
-        uptimeSec: Math.floor((Date.now() - STARTED_AT) / 1000),
-        timestamp: new Date().toISOString(),
-        siteUrl: "https://iz-world-covenant-2027.web.app",
-        tunnelUrl: activeTunnelUrl,
-      })
-    );
-    return;
-  }
-
-  if (reqPath === "/api/agent-status") {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify(loadStatus()));
-    return;
-  }
-
-  if (reqPath === "/api/trigger-monitor" && req.method === "POST") {
-    if (!isAuthorizedTrigger(req)) {
-      res.writeHead(403, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ error: "Forbidden" }));
+  try {
+    setSecurityAndCorsHeaders(req, res);
+    if (req.method === "OPTIONS") {
+      res.writeHead(204);
+      res.end();
       return;
     }
-    const now = Date.now();
-    if (now - lastTriggerAt < TRIGGER_COOLDOWN_MS) {
-      res.writeHead(429, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ error: "Rate limited; try again shortly." }));
+
+    const reqPath = (req.url || "/").split("?")[0];
+
+    if (reqPath === "/api/health") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          status: "ok",
+          uptimeSec: Math.floor((Date.now() - STARTED_AT) / 1000),
+          timestamp: new Date().toISOString(),
+          siteUrl: "https://iz-world-covenant-2027.web.app",
+          tunnelUrl: activeTunnelUrl,
+        })
+      );
       return;
     }
-    lastTriggerAt = now;
-    const fresh = await runMonitorOnce();
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify(fresh));
-    return;
-  }
 
-  // Static files from dist/ with strict path-traversal guard + SPA fallback
-  const safeRel = reqPath === "/" ? "index.html" : reqPath.replace(/^\/+/, "");
-  let filePath = path.resolve(DIST_DIR, safeRel);
-  const insideDist = filePath === DIST_DIR || filePath.startsWith(DIST_DIR + path.sep);
-  if (!insideDist || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-    filePath = path.join(DIST_DIR, "index.html");
-  }
+    if (reqPath === "/api/agent-status") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(loadStatus()));
+      return;
+    }
 
-  if (!fs.existsSync(filePath)) {
-    res.writeHead(503, { "Content-Type": "text/plain" });
-    res.end("dist/index.html not built yet. Run npm run build first.");
-    return;
-  }
+    if (reqPath === "/api/trigger-monitor" && req.method === "POST") {
+      if (!isAuthorizedTrigger(req)) {
+        res.writeHead(403, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "Forbidden" }));
+        return;
+      }
+      const now = Date.now();
+      if (now - lastTriggerAt < TRIGGER_COOLDOWN_MS) {
+        res.writeHead(429, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "Rate limited; try again shortly." }));
+        return;
+      }
+      lastTriggerAt = now;
+      const fresh = await runMonitorOnce();
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(fresh));
+      return;
+    }
 
-  const ext = path.extname(filePath);
-  res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
-  fs.createReadStream(filePath).pipe(res);
+    // Static files from dist/ with strict path-traversal guard + SPA fallback
+    const safeRel = reqPath === "/" ? "index.html" : reqPath.replace(/^\/+/, "");
+    let filePath = path.resolve(DIST_DIR, safeRel);
+    const insideDist = filePath === DIST_DIR || filePath.startsWith(DIST_DIR + path.sep);
+    if (!insideDist || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+      filePath = path.join(DIST_DIR, "index.html");
+    }
+
+    if (!fs.existsSync(filePath)) {
+      res.writeHead(503, { "Content-Type": "text/plain" });
+      res.end("dist/index.html not built yet. Run npm run build first.");
+      return;
+    }
+
+    const ext = path.extname(filePath);
+    res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
+    fs.createReadStream(filePath).pipe(res);
+  } catch (err) {
+    if (!res.headersSent) {
+      res.writeHead(500, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: err instanceof Error ? err.message : "Internal server error" }));
+    }
+  }
 });
 
 server.listen(PORT, HOST, () => {
@@ -203,6 +213,9 @@ server.listen(PORT, HOST, () => {
 
     cf.stdout.on("data", handleOutput);
     cf.stderr.on("data", handleOutput);
+    cf.on("error", (err) => {
+      console.error(`[tunnel-server] Failed to launch ${cmd}: ${err.message}`);
+    });
     cf.on("exit", (code) => {
       console.log(`[tunnel-server] cloudflared exited with code ${code}`);
     });

@@ -6,6 +6,7 @@ dist/
 .firebase/
 firebase-debug*.log
 agents/tunnel.log
+agents/tunnel-url.txt
 agents/.last-build-hash
 agents/status.json
 public/agent-status.json

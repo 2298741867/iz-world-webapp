@@ -61,6 +61,9 @@ jobs:
       - name: Run unit test suite
         run: npm test
 
+      - name: Run Web Journeys verification
+        run: npm run journeys
+
       - name: Run Monitor Agent against live Firebase Hosting site
         env:
           MONITOR_URL: https://gen-lang-client-0106820800.web.app

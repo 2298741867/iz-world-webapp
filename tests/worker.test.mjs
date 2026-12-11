@@ -88,4 +88,21 @@ describe("Cloudflare Worker Gemini Proxy", () => {
     const res = await worker.fetch(req, {});
     expect(res.status).toBe(400);
   });
+
+  it("allows GitHub Pages origin and returns 503 when GEMINI_API_KEY is unbound", async () => {
+    const req = new Request("https://proxy.example/api/gemini", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://2298741867.github.io",
+        "CF-Connecting-IP": "198.51.100.7",
+      },
+      body: JSON.stringify({ prompt: "Explain Pillar 9" }),
+    });
+    const res = await worker.fetch(req, {});
+    expect(res.status).toBe(503);
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://2298741867.github.io");
+    const body = await res.json();
+    expect(body.error).toContain("GEMINI_API_KEY");
+  });
 });

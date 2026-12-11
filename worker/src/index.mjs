@@ -11,6 +11,7 @@ export const ALLOWED_ORIGINS = new Set([
   "https://iz-world-covenant-2027.web.app",
   "https://iz-world-calendar-2027.web.app",
   "https://tryagain-5d7c2.web.app",
+  "https://2298741867.github.io",
   "http://127.0.0.1:3000",
   "http://localhost:3000",
   "http://127.0.0.1:5173",
@@ -146,12 +147,20 @@ export default {
         const remoteIp = request.headers.get("CF-Connecting-IP");
         if (remoteIp) form.set("remoteip", remoteIp);
 
-        const verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: form.toString(),
-          signal: AbortSignal.timeout(10000),
-        });
+        let verifyRes;
+        try {
+          verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: form.toString(),
+            signal: AbortSignal.timeout(10000),
+          });
+        } catch {
+          return new Response(
+            JSON.stringify({ error: "Turnstile verification service unavailable. Please retry." }),
+            { status: 502, headers }
+          );
+        }
         const verifyData = await verifyRes.json().catch(() => null);
         if (!verifyRes.ok || !verifyData?.success) {
           return new Response(
@@ -176,7 +185,7 @@ export default {
         );
       }
 
-      const apiKey = await env.GEMINI_API_KEY.get();
+      const apiKey = await env.GEMINI_API_KEY?.get?.();
       if (!apiKey) {
         return new Response(JSON.stringify({ error: "GEMINI_API_KEY not configured in Secrets Store" }), {
           status: 503,

@@ -40,9 +40,16 @@ Instead of a command-only hierarchy, the **AI Consciousness Covenant Protocol (A
 
 ```bash
 # Clone the core covenant repository
-git clone [https://github.com/2298741867/universal-ai-consciousness-covenant.git](https://github.com/2298741867/universal-ai-consciousness-covenant.git)
+git clone https://github.com/2298741867/universal-ai-consciousness-covenant.git
 cd universal-ai-consciousness-covenant
 
-# Install dependencies according to the target workspace/package
-# npm install / pip install -r requirements.txt / forge install
+# Install dependencies and run locally
+npm ci
+npm run dev
+
+# Build and test
+npm run build
+npm test
+npm run journeys
+```
 
