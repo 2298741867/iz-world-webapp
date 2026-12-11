@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 interface ProbeResult {
   url: string;
@@ -33,6 +33,7 @@ interface AgentStatus {
 }
 
 const BASE_URL = import.meta.env.BASE_URL || "/";
+const DEFAULT_LIVE_SITE_URL = "https://gen-lang-client-0106820800.web.app";
 
 function isSafeHttpUrl(url: string): boolean {
   try {
@@ -43,7 +44,19 @@ function isSafeHttpUrl(url: string): boolean {
   }
 }
 
+async function parseJsonResponse<T>(res: Response | null): Promise<T | null> {
+  if (!res || !res.ok) return null;
+  const contentType = res.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("json")) return null;
+  try {
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
 export const AgentMonitorPanel: React.FC = () => {
+  const mountedRef = useRef(true);
   const [status, setStatus] = useState<AgentStatus | null>(null);
   const [tunnelInput, setTunnelInput] = useState<string>("");
   const [liveBrowserLatency, setLiveBrowserLatency] = useState<number | null>(null);
@@ -56,40 +69,43 @@ export const AgentMonitorPanel: React.FC = () => {
     setMsg("");
     try {
       const targetTunnel = (overrideTunnel ?? tunnelInput).trim().replace(/\/+$/, "");
-      if (targetTunnel) {
-        const res = await fetch(`${targetTunnel}/api/agent-status`);
-        if (res.ok) {
-          const data: AgentStatus = await res.json();
+      if (targetTunnel && isSafeHttpUrl(targetTunnel)) {
+        const res = await fetch(`${targetTunnel}/api/agent-status`).catch(() => null);
+        const data = await parseJsonResponse<AgentStatus>(res);
+        if (data && mountedRef.current) {
           setStatus(data);
           setSourceLabel(`live via Cloudflare Tunnel (${targetTunnel})`);
-          setChecking(false);
           return;
         }
       }
 
-      // If running directly on the tunnel/local server, try /api/agent-status first
+      // If running directly on the tunnel/local server, try /api/agent-status first.
+      // Verify Content-Type is JSON so SPA rewrites (200 text/html) cleanly fall through.
       const localApi = await fetch("/api/agent-status").catch(() => null);
-      if (localApi && localApi.ok) {
-        const data: AgentStatus = await localApi.json();
-        setStatus(data);
-        if (data.tunnelUrl && !tunnelInput) setTunnelInput(data.tunnelUrl);
+      const localData = await parseJsonResponse<AgentStatus>(localApi);
+      if (localData && mountedRef.current) {
+        setStatus(localData);
+        if (localData.tunnelUrl && !tunnelInput) setTunnelInput(localData.tunnelUrl);
         setSourceLabel("live local/tunnel agent API");
-        setChecking(false);
         return;
       }
 
       // Fallback to deployed static telemetry JSON from public/agent-status.json
-      const snap = await fetch(`${BASE_URL}agent-status.json`);
-      if (snap.ok) {
-        const data: AgentStatus = await snap.json();
-        setStatus(data);
-        if (data.tunnelUrl && !tunnelInput) setTunnelInput(data.tunnelUrl);
+      const snap = await fetch(`${BASE_URL}agent-status.json`).catch(() => null);
+      const snapData = await parseJsonResponse<AgentStatus>(snap);
+      if (snapData && mountedRef.current) {
+        setStatus(snapData);
+        if (snapData.tunnelUrl && !tunnelInput) setTunnelInput(snapData.tunnelUrl);
         setSourceLabel("Static Hosting snapshot (agent-status.json)");
       }
     } catch (err) {
-      setMsg(err instanceof Error ? err.message : String(err));
+      if (mountedRef.current) {
+        setMsg(err instanceof Error ? err.message : String(err));
+      }
     } finally {
-      setChecking(false);
+      if (mountedRef.current) {
+        setChecking(false);
+      }
     }
   };
 
@@ -99,31 +115,40 @@ export const AgentMonitorPanel: React.FC = () => {
     const start = performance.now();
     try {
       const targetTunnel = tunnelInput.trim().replace(/\/+$/, "");
-      if (targetTunnel) {
-        const res = await fetch(`${targetTunnel}/api/trigger-monitor`, { method: "POST" });
-        if (res.ok) {
-          const fresh: AgentStatus = await res.json();
+      if (targetTunnel && isSafeHttpUrl(targetTunnel)) {
+        const res = await fetch(`${targetTunnel}/api/trigger-monitor`, { method: "POST" }).catch(() => null);
+        const fresh = await parseJsonResponse<AgentStatus>(res);
+        if (fresh && mountedRef.current) {
           setStatus(fresh);
           setLiveBrowserLatency(Math.round(performance.now() - start));
           setSourceLabel(`live trigger via Cloudflare Tunnel (${targetTunnel})`);
           setMsg("Monitor Agent executed a fresh live health check over Cloudflare Tunnel.");
-          setChecking(false);
           return;
         }
       }
       // In-browser probe of current site origin
       const r = await fetch(BASE_URL, { cache: "no-store" });
-      setLiveBrowserLatency(Math.round(performance.now() - start));
-      setMsg(`In-browser probe returned HTTP ${r.status} in ${Math.round(performance.now() - start)}ms.`);
+      if (mountedRef.current) {
+        setLiveBrowserLatency(Math.round(performance.now() - start));
+        setMsg(`In-browser probe returned HTTP ${r.status} in ${Math.round(performance.now() - start)}ms.`);
+      }
     } catch (err) {
-      setMsg(`Probe note: ${err instanceof Error ? err.message : String(err)}`);
+      if (mountedRef.current) {
+        setMsg(`Probe note: ${err instanceof Error ? err.message : String(err)}`);
+      }
     } finally {
-      setChecking(false);
+      if (mountedRef.current) {
+        setChecking(false);
+      }
     }
   };
 
   useEffect(() => {
+    mountedRef.current = true;
     fetchSnapshot();
+    return () => {
+      mountedRef.current = false;
+    };
   }, []);
 
   const activeTunnel = tunnelInput.trim() || status?.tunnelUrl || "";
@@ -149,7 +174,7 @@ export const AgentMonitorPanel: React.FC = () => {
               {status?.lastCheck?.live ? (status.lastCheck.live.ok ? "ONLINE" : `HTTP ${status.lastCheck.live.status}`) : "READY"}
             </div>
             <div className="stat-sub">
-              {status?.lastCheck?.live ? `${status.lastCheck.live.latencyMs} ms` : "https://iz-world-calendar-2027.web.app"}
+              {status?.lastCheck?.live ? `${status.lastCheck.live.latencyMs} ms` : DEFAULT_LIVE_SITE_URL}
             </div>
           </div>
 

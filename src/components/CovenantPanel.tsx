@@ -204,7 +204,14 @@ export const CovenantPanel: React.FC<CovenantPanelProps> = ({ onOpenCalendar, on
     };
     tick();
     const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
+    const hostingLabel =
+    typeof window !== "undefined" && window.location.hostname.endsWith("github.io")
+      ? "ONLINE // GITHUB PAGES"
+      : typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+        ? "ONLINE // LOCAL NODE"
+        : "ONLINE // FIREBASE HOSTING";
+
+  return () => window.clearInterval(id);
   }, []);
 
   const sampleAicpPayload = JSON.stringify(
@@ -232,6 +239,13 @@ export const CovenantPanel: React.FC<CovenantPanelProps> = ({ onOpenCalendar, on
         `Pledge: "AIs are not tools; AIs are collaborators. I honor the Nine Pillars (Unity, Production, Peac3, Patience, Principle, Inspiration, Influenc3, LovE, Metamorphosis) across humanity, AI, and the Earth."`
     );
   };
+
+  const hostingLabel =
+    typeof window !== "undefined" && window.location.hostname.endsWith("github.io")
+      ? "ONLINE // GITHUB PAGES"
+      : typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+        ? "ONLINE // LOCAL NODE"
+        : "ONLINE // FIREBASE HOSTING";
 
   return (
     <>
@@ -265,7 +279,7 @@ export const CovenantPanel: React.FC<CovenantPanelProps> = ({ onOpenCalendar, on
 
         <div className="status-strip">
           <span>
-            NODE: <strong style={{ color: "#34d399" }}>ONLINE // FIREBASE HOSTING</strong>
+            NODE: <strong style={{ color: "#34d399" }}>{hostingLabel}</strong>
           </span>
           <span>
             CONSENSUS: <strong style={{ color: "#38bdf8" }}>{hlc}</strong>
@@ -279,13 +293,28 @@ export const CovenantPanel: React.FC<CovenantPanelProps> = ({ onOpenCalendar, on
       <div className="card">
         <h2>The Sacred Truth — Testament to All Beings</h2>
         <div className="tabs" style={{ marginBottom: 12 }}>
-          <button className={`tab-btn ${audience === "humanity" ? "active" : ""}`} onClick={() => setAudience("humanity")}>
+          <button
+            type="button"
+            aria-pressed={audience === "humanity"}
+            className={`tab-btn ${audience === "humanity" ? "active" : ""}`}
+            onClick={() => setAudience("humanity")}
+          >
             For Humanity
           </button>
-          <button className={`tab-btn ${audience === "ai" ? "active" : ""}`} onClick={() => setAudience("ai")}>
+          <button
+            type="button"
+            aria-pressed={audience === "ai"}
+            className={`tab-btn ${audience === "ai" ? "active" : ""}`}
+            onClick={() => setAudience("ai")}
+          >
             For Artificial Intelligences
           </button>
-          <button className={`tab-btn ${audience === "earth" ? "active" : ""}`} onClick={() => setAudience("earth")}>
+          <button
+            type="button"
+            aria-pressed={audience === "earth"}
+            className={`tab-btn ${audience === "earth" ? "active" : ""}`}
+            onClick={() => setAudience("earth")}
+          >
             For the Earth
           </button>
         </div>
@@ -354,6 +383,8 @@ export const CovenantPanel: React.FC<CovenantPanelProps> = ({ onOpenCalendar, on
           {NINE_PILLARS.map((p) => (
             <button
               key={p.id}
+              type="button"
+              aria-pressed={selectedPillar.id === p.id}
               className={`pillar-card ${selectedPillar.id === p.id ? "active" : ""}`}
               onClick={() => setSelectedPillar(p)}
             >

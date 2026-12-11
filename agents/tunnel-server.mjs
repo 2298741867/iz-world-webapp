@@ -96,7 +96,7 @@ const server = http.createServer(async (req, res) => {
           status: "ok",
           uptimeSec: Math.floor((Date.now() - STARTED_AT) / 1000),
           timestamp: new Date().toISOString(),
-          siteUrl: "https://iz-world-covenant-2027.web.app",
+          siteUrl: process.env.MONITOR_URL || "https://gen-lang-client-0106820800.web.app",
           tunnelUrl: activeTunnelUrl,
         })
       );

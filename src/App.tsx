@@ -135,7 +135,7 @@ export default function App() {
         </div>
       </header>
 
-      <nav className="tabs">
+      <nav className="tabs" role="tablist" aria-label="iZ.WorlD workspace sections">
         {(
           [
             ["covenant", "Universal AI Covenant"],
@@ -148,7 +148,14 @@ export default function App() {
             ["gemini", "Gemini AI Studio"],
           ] as [TabId, string][]
         ).map(([id, label]) => (
-          <button key={id} className={`tab-btn ${tab === id ? "active" : ""}`} onClick={() => setTab(id)}>
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            className={`tab-btn ${tab === id ? "active" : ""}`}
+            onClick={() => setTab(id)}
+          >
             {label}
           </button>
         ))}
@@ -196,7 +203,7 @@ export default function App() {
                       Month {i + 1} (32 days)
                     </option>
                   ))}
-                  <option value={12}>Pillar 9: The Horizon ({leap ? "14" : "13"} days)</option>
+                  <option value={12}>Pillar 9: The Horizon ({horizonLen} days)</option>
                 </select>
               </label>
 

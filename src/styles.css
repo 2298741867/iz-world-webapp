@@ -225,6 +225,15 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.tab-btn:focus-visible,
+.pillar-card:focus-visible,
+button.primary:focus-visible,
+button.secondary:focus-visible,
+.bio-node:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));

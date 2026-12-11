@@ -27,7 +27,7 @@ export const SimpleBarChart: React.FC<{
         );
       })}
       {data.map((d, i) => {
-        const h = (d.value / maxVal) * plotH;
+        const h = Math.max(0, (d.value / maxVal) * plotH);
         const x = pad.left + i * barW + barW * 0.14;
         const w = Math.max(4, barW * 0.72);
         const y = pad.top + plotH - h;
@@ -123,10 +123,10 @@ export const DriftMultiLineChart: React.FC<{
         {zeroY >= pad.top && zeroY <= height - pad.bottom && (
           <line x1={pad.left} x2={width - pad.right} y1={zeroY} y2={zeroY} stroke="#64748b" strokeWidth="1.2" />
         )}
-        {[2027, 2627, 3227, 3827, 4427, 5026].map((yr) => {
+        {Array.from({ length: 6 }, (_, idx) => Math.round(minX + ((maxX - minX) * idx) / 5)).map((yr, idx) => {
           const x = mapX(yr);
           return (
-            <text key={yr} x={x} y={height - 14} textAnchor="middle" fontSize="10" fill="#93a3c2">
+            <text key={`${yr}-${idx}`} x={x} y={height - 14} textAnchor="middle" fontSize="10" fill="#93a3c2">
               {yr}
             </text>
           );
@@ -202,7 +202,22 @@ export const PolarBiologicalClock: React.FC<{
       {coords.map(({ stage, x, y, lx, ly }) => {
         const isSel = selected.dayIndex === stage.dayIndex;
         return (
-          <g key={stage.dayIndex} style={{ cursor: "pointer" }} onClick={() => onSelect(stage)}>
+          <g
+            key={stage.dayIndex}
+            role="button"
+            tabIndex={0}
+            aria-label={`Day ${stage.dayNumber}: ${stage.dayName} — ${stage.stageTitle}`}
+            aria-pressed={isSel}
+            className="bio-node"
+            style={{ cursor: "pointer" }}
+            onClick={() => onSelect(stage)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSelect(stage);
+              }
+            }}
+          >
             <circle
               cx={x}
               cy={y}
