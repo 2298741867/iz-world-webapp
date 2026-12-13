@@ -64,6 +64,13 @@ resource "google_secret_manager_secret_version" "gemini_api_key" {
   secret                 = google_secret_manager_secret.gemini_api_key[0].id
   secret_data_wo         = var.gemini_api_key
   secret_data_wo_version = var.secret_version_revision
+
+  lifecycle {
+    precondition {
+      condition     = length(trimspace(var.gemini_api_key)) > 0
+      error_message = "var.gemini_api_key must be non-empty when enable_secret_manager = true."
+    }
+  }
 }
 
 # Optional: Google Cloud OpenTelemetry / Observability APIs

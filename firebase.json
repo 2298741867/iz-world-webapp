@@ -17,6 +17,13 @@
     "trailingSlash": false,
     "headers": [
       {
+        "source": "/agent-status.json",
+        "headers": [
+          { "key": "Access-Control-Allow-Origin", "value": "https://federated-ai-rewards-covenant.ai.studio" },
+          { "key": "Vary", "value": "Origin" }
+        ]
+      },
+      {
         "source": "**",
         "headers": [
           { "key": "X-Content-Type-Options", "value": "nosniff" },

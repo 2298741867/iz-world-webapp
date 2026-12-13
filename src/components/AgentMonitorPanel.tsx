@@ -13,13 +13,16 @@ interface ProbeResult {
 interface HistoryEntry {
   timestamp: string;
   live?: ProbeResult;
+  aiStudio?: ProbeResult;
   local?: ProbeResult;
+  restApi?: ProbeResult;
   tunnel?: ProbeResult | null;
 }
 
 interface AgentStatus {
   agent: string;
   siteUrl: string;
+  aiStudioUrl?: string;
   tunnelUrl: string | null;
   uptimePct?: number;
   lastCheck: HistoryEntry | null;
@@ -34,6 +37,7 @@ interface AgentStatus {
 
 const BASE_URL = import.meta.env.BASE_URL || "/";
 const DEFAULT_LIVE_SITE_URL = "https://gen-lang-client-0106820800.web.app";
+const DEFAULT_AI_STUDIO_URL = "https://federated-ai-rewards-covenant.ai.studio/";
 
 function isSafeHttpUrl(url: string): boolean {
   try {
@@ -126,6 +130,18 @@ export const AgentMonitorPanel: React.FC = () => {
           return;
         }
       }
+
+      // If served by the local/tunnel agent server, trigger its monitor endpoint directly
+      const localTrigger = await fetch("/api/trigger-monitor", { method: "POST" }).catch(() => null);
+      const localFresh = await parseJsonResponse<AgentStatus>(localTrigger);
+      if (localFresh && mountedRef.current) {
+        setStatus(localFresh);
+        setLiveBrowserLatency(Math.round(performance.now() - start));
+        setSourceLabel("live local/tunnel agent API");
+        setMsg("Monitor Agent executed a fresh live health check via local agent API.");
+        return;
+      }
+
       // In-browser probe of current site origin
       const r = await fetch(BASE_URL, { cache: "no-store" });
       if (mountedRef.current) {
@@ -179,38 +195,58 @@ export const AgentMonitorPanel: React.FC = () => {
           </div>
 
           <div className="stat-box">
+            <div className="stat-label">AI Studio App (.ai.studio)</div>
+            <div
+              className="stat-value"
+              style={{
+                color: status?.lastCheck?.aiStudio
+                  ? status.lastCheck.aiStudio.ok
+                    ? "#34d399"
+                    : "#fda4af"
+                  : "#fde68a",
+              }}
+            >
+              {status?.lastCheck?.aiStudio
+                ? status.lastCheck.aiStudio.ok
+                  ? "ONLINE"
+                  : `HTTP ${status.lastCheck.aiStudio.status || "ERR"}`
+                : "CHECKING"}
+            </div>
+            <div className="stat-sub" style={{ wordBreak: "break-all" }}>
+              <a
+                href={status?.aiStudioUrl || DEFAULT_AI_STUDIO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: "#38bdf8" }}
+              >
+                federated-ai-rewards-covenant.ai.studio
+              </a>
+            </div>
+          </div>
+
+          <div className="stat-box">
             <div className="stat-label">Monitor Uptime</div>
             <div className="stat-value">{status?.uptimePct !== undefined ? `${status.uptimePct}%` : "100%"}</div>
             <div className="stat-sub">{status?.history?.length ?? 0} recorded checks</div>
           </div>
 
           <div className="stat-box">
-            <div className="stat-label">Cloudflare Tunnel</div>
-            <div className="stat-value" style={{ color: activeTunnel ? "#38bdf8" : "#93a3c2", fontSize: "1.05rem" }}>
-              {activeTunnel ? "LINKED" : "STANDBY"}
+            <div className="stat-label">Update Agent / Tunnel</div>
+            <div className="stat-value" style={{ fontSize: "1.1rem", color: activeTunnel ? "#38bdf8" : undefined }}>
+              {status?.lastUpdate ? status.lastUpdate.sourceHash : activeTunnel ? "LINKED" : "Synced"}
             </div>
             <div className="stat-sub" style={{ wordBreak: "break-all" }}>
               {safeTunnelUrl ? (
                 <a href={safeTunnelUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#38bdf8" }}>
                   {safeTunnelUrl}
                 </a>
+              ) : status?.lastUpdate ? (
+                `${status.lastUpdate.deployed ? "Deployed" : "Built"} · ${new Date(status.lastUpdate.timestamp).toLocaleString()}`
+              ) : liveBrowserLatency !== null ? (
+                `Browser probe: ${liveBrowserLatency} ms`
               ) : (
-                "Run npm run tunnel on Termux"
+                "GitHub Actions + Local Watcher"
               )}
-            </div>
-          </div>
-
-          <div className="stat-box">
-            <div className="stat-label">Update Agent Build</div>
-            <div className="stat-value" style={{ fontSize: "1.1rem" }}>
-              {status?.lastUpdate ? status.lastUpdate.sourceHash : "Synced"}
-            </div>
-            <div className="stat-sub">
-              {status?.lastUpdate
-                ? `${status.lastUpdate.deployed ? "Deployed" : "Built"} · ${new Date(status.lastUpdate.timestamp).toLocaleString()}`
-                : liveBrowserLatency !== null
-                  ? `Browser probe: ${liveBrowserLatency} ms`
-                  : "GitHub Actions + Local Watcher"}
             </div>
           </div>
         </div>
@@ -246,6 +282,7 @@ export const AgentMonitorPanel: React.FC = () => {
                   <tr>
                     <th>Timestamp (UTC)</th>
                     <th>Firebase Site</th>
+                    <th>AI Studio</th>
                     <th>Latency</th>
                     <th>Tunnel</th>
                   </tr>
@@ -256,6 +293,9 @@ export const AgentMonitorPanel: React.FC = () => {
                       <td>{h.timestamp.replace("T", " ").slice(0, 19)}</td>
                       <td style={{ color: h.live?.ok ? "#34d399" : "#fda4af" }}>
                         {h.live?.ok ? `UP (${h.live.status})` : `ERR (${h.live?.status ?? 0})`}
+                      </td>
+                      <td style={{ color: h.aiStudio ? (h.aiStudio.ok ? "#34d399" : "#fda4af") : "#93a3c2" }}>
+                        {h.aiStudio ? (h.aiStudio.ok ? `UP (${h.aiStudio.status})` : `ERR (${h.aiStudio.status})`) : "—"}
                       </td>
                       <td>{h.live ? `${h.live.latencyMs} ms` : "—"}</td>
                       <td style={{ color: h.tunnel?.ok ? "#38bdf8" : "#93a3c2" }}>

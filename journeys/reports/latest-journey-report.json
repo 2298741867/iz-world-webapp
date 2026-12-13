@@ -1,7 +1,7 @@
 {
-  "service": "agy-project",
-  "executedAt": "2026-12-11T15:57:37.725Z",
-  "traceId": "61ce023a85b80e8117b76e23bd04b447",
+  "service": "iz-world-webapp",
+  "executedAt": "2026-12-12T00:40:02.094Z",
+  "traceId": "fd3b453ff429d0149c9df236483de4b0",
   "passed": true,
   "failedSteps": 0,
   "journeys": [
@@ -64,7 +64,7 @@
           "text": "Start and finalize an OpenTelemetry W3C Trace Context span and export OTLP resourceSpans payload.",
           "ok": true,
           "result": {
-            "traceparent": "00-61ce023a85b80e8117b76e23bd04b447-49ed3e81ebed2458-01"
+            "traceparent": "00-fd3b453ff429d0149c9df236483de4b0-6dfd093ea37235f5-01"
           }
         },
         {
@@ -104,13 +104,8 @@
           "text": "Validate Terraform formatting and configuration under terraform/.",
           "ok": true,
           "result": {
-            "terraformCli": "not-installed",
-            "filesChecked": [
-              "main.tf",
-              "outputs.tf",
-              "variables.tf",
-              "versions.tf"
-            ]
+            "terraformCli": "/home/antigravity/.local/bin/terraform",
+            "fmtCheck": "passed"
           }
         }
       ]
@@ -124,7 +119,7 @@
             {
               "key": "service.name",
               "value": {
-                "stringValue": "agy-project"
+                "stringValue": "iz-world-webapp"
               }
             },
             {
@@ -143,12 +138,12 @@
             },
             "spans": [
               {
-                "traceId": "61ce023a85b80e8117b76e23bd04b447",
-                "spanId": "8efc3f3dd2b3427c",
+                "traceId": "fd3b453ff429d0149c9df236483de4b0",
+                "spanId": "d3cbea1aceea4b94",
                 "name": "journey.SolarDriftAndCovenantJourney.verify-html-entry",
                 "kind": 1,
-                "startTimeUnixNano": "1797004657667000000",
-                "endTimeUnixNano": "1797004657671000000",
+                "startTimeUnixNano": "1797036001745000000",
+                "endTimeUnixNano": "1797036001746000000",
                 "attributes": [
                   {
                     "key": "journey.name",
@@ -165,7 +160,7 @@
                   {
                     "key": "service.name",
                     "value": {
-                      "stringValue": "agy-project"
+                      "stringValue": "iz-world-webapp"
                     }
                   }
                 ],
@@ -174,12 +169,12 @@
                 }
               },
               {
-                "traceId": "61ce023a85b80e8117b76e23bd04b447",
-                "spanId": "001cba33f6241b95",
+                "traceId": "fd3b453ff429d0149c9df236483de4b0",
+                "spanId": "0e4dfd45691047b6",
                 "name": "journey.SolarDriftAndCovenantJourney.verify-origin-trial",
                 "kind": 1,
-                "startTimeUnixNano": "1797004657672000000",
-                "endTimeUnixNano": "1797004657673000000",
+                "startTimeUnixNano": "1797036001746000000",
+                "endTimeUnixNano": "1797036001747000000",
                 "attributes": [
                   {
                     "key": "journey.name",
@@ -196,7 +191,7 @@
                   {
                     "key": "service.name",
                     "value": {
-                      "stringValue": "agy-project"
+                      "stringValue": "iz-world-webapp"
                     }
                   }
                 ],
@@ -205,12 +200,12 @@
                 }
               },
               {
-                "traceId": "61ce023a85b80e8117b76e23bd04b447",
-                "spanId": "fe95e9ce2ff68100",
+                "traceId": "fd3b453ff429d0149c9df236483de4b0",
+                "spanId": "d91f642fad4a659b",
                 "name": "journey.SolarDriftAndCovenantJourney.verify-otel-wiring",
                 "kind": 1,
-                "startTimeUnixNano": "1797004657673000000",
-                "endTimeUnixNano": "1797004657675000000",
+                "startTimeUnixNano": "1797036001747000000",
+                "endTimeUnixNano": "1797036001747000000",
                 "attributes": [
                   {
                     "key": "journey.name",
@@ -227,7 +222,7 @@
                   {
                     "key": "service.name",
                     "value": {
-                      "stringValue": "agy-project"
+                      "stringValue": "iz-world-webapp"
                     }
                   }
                 ],
@@ -236,12 +231,12 @@
                 }
               },
               {
-                "traceId": "61ce023a85b80e8117b76e23bd04b447",
-                "spanId": "957c417ca986347d",
+                "traceId": "fd3b453ff429d0149c9df236483de4b0",
+                "spanId": "adaeeffdf1cf92e1",
                 "name": "journey.SolarDriftAndCovenantJourney.verify-tf-wiring",
                 "kind": 1,
-                "startTimeUnixNano": "1797004657676000000",
-                "endTimeUnixNano": "1797004657677000000",
+                "startTimeUnixNano": "1797036001747000000",
+                "endTimeUnixNano": "1797036001747000000",
                 "attributes": [
                   {
                     "key": "journey.name",
@@ -258,7 +253,7 @@
                   {
                     "key": "service.name",
                     "value": {
-                      "stringValue": "agy-project"
+                      "stringValue": "iz-world-webapp"
                     }
                   }
                 ],
@@ -267,12 +262,12 @@
                 }
               },
               {
-                "traceId": "61ce023a85b80e8117b76e23bd04b447",
-                "spanId": "d430abb6a589a38c",
+                "traceId": "fd3b453ff429d0149c9df236483de4b0",
+                "spanId": "8b2ae064e76a247e",
                 "name": "journey.SolarDriftAndCovenantJourney.verify-terraform-stack",
                 "kind": 1,
-                "startTimeUnixNano": "1797004657678000000",
-                "endTimeUnixNano": "1797004657692000000",
+                "startTimeUnixNano": "1797036001747000000",
+                "endTimeUnixNano": "1797036001748000000",
                 "attributes": [
                   {
                     "key": "journey.name",
@@ -289,7 +284,7 @@
                   {
                     "key": "service.name",
                     "value": {
-                      "stringValue": "agy-project"
+                      "stringValue": "iz-world-webapp"
                     }
                   }
                 ],
@@ -298,12 +293,12 @@
                 }
               },
               {
-                "traceId": "61ce023a85b80e8117b76e23bd04b447",
-                "spanId": "768167d2bec62116",
+                "traceId": "fd3b453ff429d0149c9df236483de4b0",
+                "spanId": "f35bdd757e3afc8a",
                 "name": "journey.TelemetryTensorFlowAndTerraformJourney.run-otel-trace",
                 "kind": 1,
-                "startTimeUnixNano": "1797004657694000000",
-                "endTimeUnixNano": "1797004657696000000",
+                "startTimeUnixNano": "1797036001749000000",
+                "endTimeUnixNano": "1797036001749000000",
                 "attributes": [
                   {
                     "key": "journey.name",
@@ -320,7 +315,7 @@
                   {
                     "key": "service.name",
                     "value": {
-                      "stringValue": "agy-project"
+                      "stringValue": "iz-world-webapp"
                     }
                   }
                 ],
@@ -329,12 +324,12 @@
                 }
               },
               {
-                "traceId": "61ce023a85b80e8117b76e23bd04b447",
-                "spanId": "870de55b57fef92e",
+                "traceId": "fd3b453ff429d0149c9df236483de4b0",
+                "spanId": "b42f3982c78519fd",
                 "name": "journey.TelemetryTensorFlowAndTerraformJourney.run-tf-optimal-inference",
                 "kind": 1,
-                "startTimeUnixNano": "1797004657696000000",
-                "endTimeUnixNano": "1797004657697000000",
+                "startTimeUnixNano": "1797036001749000000",
+                "endTimeUnixNano": "1797036001749000000",
                 "attributes": [
                   {
                     "key": "journey.name",
@@ -351,7 +346,7 @@
                   {
                     "key": "service.name",
                     "value": {
-                      "stringValue": "agy-project"
+                      "stringValue": "iz-world-webapp"
                     }
                   }
                 ],
@@ -360,12 +355,12 @@
                 }
               },
               {
-                "traceId": "61ce023a85b80e8117b76e23bd04b447",
-                "spanId": "0bf8c7035ea304bf",
+                "traceId": "fd3b453ff429d0149c9df236483de4b0",
+                "spanId": "a7e56161a9f8f364",
                 "name": "journey.TelemetryTensorFlowAndTerraformJourney.run-tf-anomaly-inference",
                 "kind": 1,
-                "startTimeUnixNano": "1797004657698000000",
-                "endTimeUnixNano": "1797004657698000000",
+                "startTimeUnixNano": "1797036001749000000",
+                "endTimeUnixNano": "1797036001749000000",
                 "attributes": [
                   {
                     "key": "journey.name",
@@ -382,7 +377,7 @@
                   {
                     "key": "service.name",
                     "value": {
-                      "stringValue": "agy-project"
+                      "stringValue": "iz-world-webapp"
                     }
                   }
                 ],
@@ -391,12 +386,12 @@
                 }
               },
               {
-                "traceId": "61ce023a85b80e8117b76e23bd04b447",
-                "spanId": "7d37d963f87cbaa7",
+                "traceId": "fd3b453ff429d0149c9df236483de4b0",
+                "spanId": "b78917b655a35143",
                 "name": "journey.TelemetryTensorFlowAndTerraformJourney.run-terraform-check",
                 "kind": 1,
-                "startTimeUnixNano": "1797004657698000000",
-                "endTimeUnixNano": "1797004657724000000",
+                "startTimeUnixNano": "1797036001749000000",
+                "endTimeUnixNano": "1797036002094000000",
                 "attributes": [
                   {
                     "key": "journey.name",
@@ -413,7 +408,7 @@
                   {
                     "key": "service.name",
                     "value": {
-                      "stringValue": "agy-project"
+                      "stringValue": "iz-world-webapp"
                     }
                   }
                 ],

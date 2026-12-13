@@ -55,6 +55,8 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
   const effectiveKey = manualKey.trim() || envKey;
   const needsTurnstile = !effectiveKey;
 
+  const [turnstileUnavailable, setTurnstileUnavailable] = useState(false);
+
   useEffect(() => {
     if (!needsTurnstile) {
       if (turnstileWidgetIdRef.current && window.turnstile) {
@@ -62,16 +64,19 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
         turnstileWidgetIdRef.current = null;
       }
       setTurnstileToken("");
+      setTurnstileUnavailable(false);
       return;
     }
 
     let cancelled = false;
     let pollTimer: number | undefined;
+    let attempts = 0;
 
     const mountWidget = () => {
       if (cancelled || !turnstileContainerRef.current || !window.turnstile || turnstileWidgetIdRef.current) {
         return;
       }
+      setTurnstileUnavailable(false);
       turnstileWidgetIdRef.current = window.turnstile.render(turnstileContainerRef.current, {
         sitekey: TURNSTILE_SITE_KEY,
         theme: "dark",
@@ -85,9 +90,13 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
       mountWidget();
     } else {
       pollTimer = window.setInterval(() => {
+        attempts += 1;
         if (window.turnstile) {
           window.clearInterval(pollTimer);
           mountWidget();
+        } else if (attempts >= 40) {
+          window.clearInterval(pollTimer);
+          if (!cancelled) setTurnstileUnavailable(true);
         }
       }, 250);
     }
@@ -191,6 +200,11 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
       {!effectiveKey && (
         <div style={{ marginBottom: 12 }}>
           <div ref={turnstileContainerRef} />
+          {turnstileUnavailable && (
+            <p className="muted" style={{ fontSize: "0.82rem", margin: "6px 0 0" }}>
+              Turnstile verification widget could not load (offline or blocked). Paste an optional Gemini API key above to stream directly via <code>@google/genai</code>.
+            </p>
+          )}
         </div>
       )}
 

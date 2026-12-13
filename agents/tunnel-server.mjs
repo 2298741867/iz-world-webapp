@@ -11,12 +11,14 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadStatus, runMonitorOnce, saveStatus } from "./monitor-agent.mjs";
+import { calculateHorizonTool } from "./genkit-covenant.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const DIST_DIR = path.resolve(ROOT, "dist");
 const TUNNEL_URL_FILE = path.join(__dirname, "tunnel-url.txt");
-const PORT = Number(process.env.PORT || 4173);
+const parsedPort = Number(process.env.PORT || 4173);
+const PORT = Number.isInteger(parsedPort) && parsedPort > 0 && parsedPort <= 65535 ? parsedPort : 4173;
 const HOST = "127.0.0.1";
 const STARTED_AT = Date.now();
 const SERVE_ONLY = process.argv.includes("--serve-only");
@@ -28,6 +30,7 @@ const ALLOWED_ORIGINS = new Set(
   [
     "https://gen-lang-client-0106820800.web.app",
     "https://gen-lang-client-0106820800.firebaseapp.com",
+    "https://federated-ai-rewards-covenant.ai.studio",
     "https://iz-world-covenant-2027.web.app",
     "https://iz-world-calendar-2027.web.app",
     "https://tryagain-5d7c2.web.app",
@@ -87,7 +90,15 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const reqPath = (req.url || "/").split("?")[0];
+    const parsedUrl = new URL(req.url || "/", `http://${HOST}:${PORT}`);
+    let reqPath;
+    try {
+      reqPath = decodeURIComponent(parsedUrl.pathname);
+    } catch {
+      res.writeHead(400, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "Malformed URL path" }));
+      return;
+    }
 
     if (reqPath === "/api/health") {
       res.writeHead(200, { "Content-Type": "application/json" });
@@ -106,6 +117,20 @@ const server = http.createServer(async (req, res) => {
     if (reqPath === "/api/agent-status") {
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify(loadStatus()));
+      return;
+    }
+
+    if (reqPath === "/api/genkit/horizon" && req.method === "GET") {
+      const year = Number.parseInt(parsedUrl.searchParams.get("year") || "2027", 10);
+      const flawless = parsedUrl.searchParams.get("flawless") === "true";
+      if (!Number.isInteger(year) || year < 1900 || year > 5026) {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "Query parameter 'year' must be an integer between 1900 and 5026." }));
+        return;
+      }
+      const result = await calculateHorizonTool({ year, flawless });
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(result));
       return;
     }
 
@@ -144,7 +169,14 @@ const server = http.createServer(async (req, res) => {
 
     const ext = path.extname(filePath);
     res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
-    fs.createReadStream(filePath).pipe(res);
+    const stream = fs.createReadStream(filePath);
+    stream.on("error", () => {
+      if (!res.headersSent) {
+        res.writeHead(500, { "Content-Type": "text/plain" });
+      }
+      res.end();
+    });
+    stream.pipe(res);
   } catch (err) {
     if (!res.headersSent) {
       res.writeHead(500, { "Content-Type": "application/json" });
@@ -155,6 +187,8 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`[tunnel-server] Serving dist/ + agent API at http://${HOST}:${PORT}`);
+
+  let cfProcess = null;
 
   if (SERVE_ONLY) {
     console.log("[tunnel-server] --serve-only active (using external cloudflared tunnel, e.g. iz-world).");
@@ -194,7 +228,7 @@ server.listen(PORT, HOST, () => {
       ? ["-b", `${termuxResolv}:/etc/resolv.conf`, "cloudflared", ...cfArgs]
       : cfArgs;
 
-    const cf = spawn(cmd, spawnArgs, { stdio: ["ignore", "pipe", "pipe"] });
+    cfProcess = spawn(cmd, spawnArgs, { stdio: ["ignore", "pipe", "pipe"] });
     const handleOutput = (chunk) => {
       const text = chunk.toString();
       process.stdout.write(text);
@@ -211,26 +245,32 @@ server.listen(PORT, HOST, () => {
       }
     };
 
-    cf.stdout.on("data", handleOutput);
-    cf.stderr.on("data", handleOutput);
-    cf.on("error", (err) => {
+    cfProcess.stdout.on("data", handleOutput);
+    cfProcess.stderr.on("data", handleOutput);
+    cfProcess.on("error", (err) => {
       console.error(`[tunnel-server] Failed to launch ${cmd}: ${err.message}`);
     });
-    cf.on("exit", (code) => {
+    cfProcess.on("exit", (code) => {
       console.log(`[tunnel-server] cloudflared exited with code ${code}`);
     });
-
-    process.on("SIGINT", () => cf.kill("SIGTERM"));
-    process.on("SIGTERM", () => cf.kill("SIGTERM"));
   }
 
   // Periodic background health monitoring every 60s
-  setInterval(() => {
+  const monitorTimer = setInterval(() => {
     runMonitorOnce().catch(() => {});
   }, 60_000);
+  monitorTimer.unref();
 
+  let shuttingDown = false;
   const shutdown = () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    clearInterval(monitorTimer);
+    if (cfProcess && !cfProcess.killed) {
+      cfProcess.kill("SIGTERM");
+    }
     server.close(() => process.exit(0));
+    server.closeAllConnections?.();
   };
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);

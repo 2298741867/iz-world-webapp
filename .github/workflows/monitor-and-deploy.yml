@@ -38,6 +38,12 @@ jobs:
           terraform init -backend=false
           terraform validate
 
+      - name: Validate HCP Run Task Terraform Stack
+        working-directory: terraform/hcp-runtask
+        run: |
+          terraform init -backend=false
+          terraform validate
+
   monitor-and-verify:
     runs-on: ubuntu-latest
     steps:
@@ -60,6 +66,9 @@ jobs:
 
       - name: Run unit test suite
         run: npm test
+
+      - name: Run Genkit deterministic verification
+        run: npm run agent:genkit:test
 
       - name: Run Web Journeys verification
         run: npm run journeys
