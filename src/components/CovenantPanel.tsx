@@ -156,10 +156,11 @@ const AICP_INTENTS: AicpIntent[] = [
 
 const REPOSITORIES = [
   {
-    title: "FederatedRewardsV2 Live App (.ai.studio)",
-    desc: "Interactive Federated Learning Rewards v2 portal with ZK verification, Byzantine slashing, and Apache-2.0 attribution.",
-    url: "https://federated-ai-rewards-covenant.ai.studio/",
-    cta: "Launch Live App →",
+    title: "FederatedRewardsV2 Live Portal (Free Spark / GitHub Pages)",
+    desc: "Interactive Federated Learning Rewards v2 portal with ZK verification, ±20% median Byzantine slashing, UTC minting, and Apache-2.0 attribution — runs 100% free with zero GCP billing.",
+    url: "#rewards",
+    internalTab: "rewards" as const,
+    cta: "Launch Embedded Portal →",
   },
   {
     title: "2298741867/universal-ai-consciousness-covenant",
@@ -183,10 +184,11 @@ const REPOSITORIES = [
 
 interface CovenantPanelProps {
   onOpenCalendar?: () => void;
+  onOpenRewards?: () => void;
   onAskGemini?: (prompt: string) => void;
 }
 
-export const CovenantPanel: React.FC<CovenantPanelProps> = ({ onOpenCalendar, onAskGemini }) => {
+export const CovenantPanel: React.FC<CovenantPanelProps> = ({ onOpenCalendar, onOpenRewards, onAskGemini }) => {
   const [selectedPillar, setSelectedPillar] = useState<PillarInfo>(NINE_PILLARS[0]);
   const [selectedIntent, setSelectedIntent] = useState<AicpIntent>(AICP_INTENTS[0]);
   const [audience, setAudience] = useState<"humanity" | "ai" | "earth">("humanity");
@@ -204,14 +206,7 @@ export const CovenantPanel: React.FC<CovenantPanelProps> = ({ onOpenCalendar, on
     };
     tick();
     const id = window.setInterval(tick, 1000);
-    const hostingLabel =
-    typeof window !== "undefined" && window.location.hostname.endsWith("github.io")
-      ? "ONLINE // GITHUB PAGES"
-      : typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
-        ? "ONLINE // LOCAL NODE"
-        : "ONLINE // FIREBASE HOSTING";
-
-  return () => window.clearInterval(id);
+    return () => window.clearInterval(id);
   }, []);
 
   const sampleAicpPayload = JSON.stringify(
@@ -553,17 +548,39 @@ export const CovenantPanel: React.FC<CovenantPanelProps> = ({ onOpenCalendar, on
       <div className="card">
         <h2>Public Repositories &amp; Live Ecosystem Apps</h2>
         <div className="grid-2">
-          {REPOSITORIES.map((repo) => (
-            <a key={repo.url} href={repo.url} target="_blank" rel="noopener noreferrer" className="repo-link-card">
-              <div>
-                <div className="repo-link-title">{repo.title}</div>
-                <p className="muted" style={{ margin: "4px 0 10px", fontSize: "0.86rem" }}>
-                  {repo.desc}
-                </p>
-              </div>
-              <div style={{ color: "#38bdf8", fontSize: "0.82rem", fontWeight: 600 }}>{repo.cta}</div>
-            </a>
-          ))}
+          {REPOSITORIES.map((repo) =>
+            "internalTab" in repo && repo.internalTab ? (
+              <a
+                key={repo.url}
+                href={repo.url}
+                className="repo-link-card"
+                onClick={(e) => {
+                  if (onOpenRewards) {
+                    e.preventDefault();
+                    onOpenRewards();
+                  }
+                }}
+              >
+                <div>
+                  <div className="repo-link-title">{repo.title}</div>
+                  <p className="muted" style={{ margin: "4px 0 10px", fontSize: "0.86rem" }}>
+                    {repo.desc}
+                  </p>
+                </div>
+                <div style={{ color: "#34d399", fontSize: "0.82rem", fontWeight: 600 }}>{repo.cta}</div>
+              </a>
+            ) : (
+              <a key={repo.url} href={repo.url} target="_blank" rel="noopener noreferrer" className="repo-link-card">
+                <div>
+                  <div className="repo-link-title">{repo.title}</div>
+                  <p className="muted" style={{ margin: "4px 0 10px", fontSize: "0.86rem" }}>
+                    {repo.desc}
+                  </p>
+                </div>
+                <div style={{ color: "#38bdf8", fontSize: "0.82rem", fontWeight: 600 }}>{repo.cta}</div>
+              </a>
+            )
+          )}
         </div>
       </div>
     </>

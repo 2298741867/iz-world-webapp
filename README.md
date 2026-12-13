@@ -39,17 +39,29 @@ Instead of a command-only hierarchy, the **AI Consciousness Covenant Protocol (A
 ### Installation
 
 ```bash
-# Clone the core covenant repository
-git clone https://github.com/2298741867/universal-ai-consciousness-covenant.git
-cd universal-ai-consciousness-covenant
+# Clone the web app repository
+git clone https://github.com/2298741867/iz-world-webapp.git
+cd iz-world-webapp
 
 # Install dependencies and run locally
 npm ci
 npm run dev
 
-# Build and test
+# Build, test, and verify all components
 npm run build
 npm test
+npm run agent:genkit:test
 npm run journeys
+npm run rest-api:test
+
+# Run local agent/web server and FastAPI REST API
+node agents/tunnel-server.mjs --serve-only
+npm run rest-api
+
+# Validate all Terraform stacks (no credentials required)
+terraform fmt -check -recursive terraform
+(cd terraform && terraform init -backend=false && terraform validate)
+(cd terraform/cloudflare && terraform init -backend=false && terraform validate)
+(cd terraform/hcp-runtask && terraform init -backend=false && terraform validate)
 ```
 

@@ -30,3 +30,8 @@ output "telemetry_apis_enabled" {
   description = "Enabled Google Cloud OpenTelemetry and observability APIs"
   value       = keys(google_project_service.telemetry_apis)
 }
+
+output "ai_studio_app_url" {
+  description = "Linked Google AI Studio FederatedRewardsV2 live app URL"
+  value       = var.ai_studio_app_url
+}

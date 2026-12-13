@@ -3,12 +3,12 @@
 Upload iZ.WorlD × Universal AI Consciousness Covenant backups to Google Drive
 using the already-authorized Google Colab CLI OAuth2 credentials (drive.file scope).
 """
+import argparse
 import datetime
 import json
 import pathlib
 import tarfile
 import tempfile
-from colab_cli.auth import get_credentials
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HOME = pathlib.Path.home()
@@ -31,8 +31,10 @@ INCLUDE_ITEMS = [
     ".github",
     "agents",
     "dist",
+    "ebpf",
     "journeys",
     "public",
+    "rest-api",
     "src",
     "terraform",
     "tests",
@@ -40,6 +42,10 @@ INCLUDE_ITEMS = [
 ]
 
 SKIP_PARTS = {".terraform", "node_modules", ".git", "__pycache__"}
+
+
+def _escape_drive_query(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("'", "\\'")
 
 
 def build_clean_tarball(out_path: pathlib.Path) -> pathlib.Path:
@@ -64,7 +70,8 @@ def build_clean_tarball(out_path: pathlib.Path) -> pathlib.Path:
 
 
 def get_or_create_folder(session, folder_name: str):
-    q = f"name = '{folder_name}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"
+    safe_name = _escape_drive_query(folder_name)
+    q = f"name = '{safe_name}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"
     r = session.get(
         "https://www.googleapis.com/drive/v3/files",
         params={"q": q, "fields": "files(id, name, webViewLink)"},
@@ -89,7 +96,9 @@ def get_or_create_folder(session, folder_name: str):
 
 
 def upload_file(session, folder_id: str, local_path: pathlib.Path, remote_name: str, mime: str) -> dict:
-    q = f"name = '{remote_name}' and '{folder_id}' in parents and trashed = false"
+    safe_name = _escape_drive_query(remote_name)
+    safe_folder = _escape_drive_query(folder_id)
+    q = f"name = '{safe_name}' and '{safe_folder}' in parents and trashed = false"
     existing = session.get(
         "https://www.googleapis.com/drive/v3/files",
         params={"q": q, "fields": "files(id)"},
@@ -141,23 +150,35 @@ def upload_file(session, folder_id: str, local_path: pathlib.Path, remote_name: 
 
 
 def main():
-    session = get_credentials()
-    session.headers.update({"x-goog-user-project": QUOTA_PROJECT})
-    folder_id, folder_link = get_or_create_folder(session, DRIVE_FOLDER_NAME)
-    print(f"[drive] Folder ready: {DRIVE_FOLDER_NAME} (id={folder_id}) {folder_link}")
+    parser = argparse.ArgumentParser(description="Build and upload clean iZ.WorlD backups to Google Drive")
+    parser.add_argument("--dry-run", action="store_true", help="Build and verify clean archive locally without uploading")
+    args = parser.parse_args()
 
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     with tempfile.TemporaryDirectory() as tmpdir:
         tar_path = pathlib.Path(tmpdir) / f"iz-world-webapp-{stamp}.tar.gz"
         build_clean_tarball(tar_path)
         size_kb = tar_path.stat().st_size / 1024
-        print(f"[drive] Built clean archive: {tar_path.name} ({size_kb:.1f} KB)")
+        with tarfile.open(tar_path, "r:gz") as tar:
+            member_count = len(tar.getmembers())
+        print(f"[drive] Built clean archive: {tar_path.name} ({size_kb:.1f} KB, {member_count} files)")
+
+        if args.dry_run:
+            print("[drive] Dry run complete — zero secrets included, skipped Google Drive upload.")
+            return
+
+        from colab_cli.auth import get_credentials
+
+        session = get_credentials()
+        session.headers.update({"x-goog-user-project": QUOTA_PROJECT})
+        folder_id, folder_link = get_or_create_folder(session, DRIVE_FOLDER_NAME)
+        print(f"[drive] Folder ready: {DRIVE_FOLDER_NAME} (id={folder_id}) {folder_link}")
 
         targets = [
             (tar_path, tar_path.name, "application/gzip"),
             (HOME / "iz-colab" / "iZ.WorlD.ipynb", "iZ.WorlD.ipynb", "application/json"),
             (ROOT / "agents" / "status.json", "agent-status.json", "application/json"),
-            (HOME / "rest-api" / "run_all.py", "rest-api-run_all.py", "text/x-python"),
+            (ROOT / "rest-api" / "run_all.py", "rest-api-run_all.py", "text/x-python"),
         ]
 
         for local_path, remote_name, mime in targets:

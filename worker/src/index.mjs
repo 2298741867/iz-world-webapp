@@ -8,12 +8,15 @@
 export const ALLOWED_ORIGINS = new Set([
   "https://gen-lang-client-0106820800.web.app",
   "https://gen-lang-client-0106820800.firebaseapp.com",
+  "https://federated-ai-rewards-covenant.ai.studio",
   "https://iz-world-covenant-2027.web.app",
   "https://iz-world-calendar-2027.web.app",
   "https://tryagain-5d7c2.web.app",
   "https://2298741867.github.io",
   "http://127.0.0.1:3000",
   "http://localhost:3000",
+  "http://127.0.0.1:4173",
+  "http://localhost:4173",
   "http://127.0.0.1:5173",
   "http://localhost:5173",
 ]);
@@ -24,6 +27,16 @@ export const ALLOWED_MODELS = new Set([
   "gemini-3-flash-preview",
   "gemini-3.1-pro-preview",
 ]);
+
+async function resolveSecret(binding) {
+  if (!binding) return "";
+  if (typeof binding === "string") return binding.trim();
+  if (typeof binding.get === "function") {
+    const value = await binding.get();
+    return typeof value === "string" ? value.trim() : "";
+  }
+  return "";
+}
 
 const MAX_PROMPT_CHARS = 16000;
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -126,7 +139,7 @@ export default {
 
       // Enforce Cloudflare Turnstile verification when TURNSTILE_SECRET_KEY is bound
       if (env.TURNSTILE_SECRET_KEY) {
-        const turnstileSecret = await env.TURNSTILE_SECRET_KEY.get();
+        const turnstileSecret = await resolveSecret(env.TURNSTILE_SECRET_KEY);
         const turnstileToken = typeof body?.turnstileToken === "string" ? body.turnstileToken.trim() : "";
         if (!turnstileSecret) {
           return new Response(JSON.stringify({ error: "Turnstile secret unavailable" }), {
@@ -185,7 +198,7 @@ export default {
         );
       }
 
-      const apiKey = await env.GEMINI_API_KEY?.get?.();
+      const apiKey = await resolveSecret(env.GEMINI_API_KEY);
       if (!apiKey) {
         return new Response(JSON.stringify({ error: "GEMINI_API_KEY not configured in Secrets Store" }), {
           status: 503,

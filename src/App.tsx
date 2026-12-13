@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   BIOLOGICAL_CLOCK,
   CORE_DAYS,
@@ -22,14 +22,40 @@ import { DriftMultiLineChart, PolarBiologicalClock, SimpleBarChart } from "./com
 import { AgentMonitorPanel } from "./components/AgentMonitorPanel";
 import { AnchoredTooltip } from "./components/AnchoredTooltip";
 import { CovenantPanel } from "./components/CovenantPanel";
+import { FederatedRewardsPanel } from "./components/FederatedRewardsPanel";
 import { GeminiPanel } from "./components/GeminiPanel";
 
-type TabId = "covenant" | "calendar" | "simulations" | "drift" | "bioclock" | "csv" | "agents" | "gemini";
+type TabId = "covenant" | "rewards" | "calendar" | "simulations" | "drift" | "bioclock" | "csv" | "agents" | "gemini";
+
+const VALID_TABS = new Set<TabId>(["covenant", "rewards", "calendar", "simulations", "drift", "bioclock", "csv", "agents", "gemini"]);
+
+function getInitialTab(): TabId {
+  if (typeof window === "undefined") return "covenant";
+  const hash = window.location.hash.replace(/^#/, "") as TabId;
+  return VALID_TABS.has(hash) ? hash : "covenant";
+}
 
 export default function App() {
-  const [tab, setTab] = useState<TabId>("covenant");
+  const [tab, setTab] = useState<TabId>(getInitialTab);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const hash = window.location.hash.replace(/^#/, "") as TabId;
+      if (VALID_TABS.has(hash)) setTab(hash);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  const selectTab = (next: TabId) => {
+    setTab(next);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", `#${next}`);
+    }
+  };
   const [geminiPromptSeed, setGeminiPromptSeed] = useState<string>("");
   const [year, setYear] = useState<number>(2027);
+  const [yearInput, setYearInput] = useState<string>("2027");
   const [month, setMonth] = useState<number>(1); // 1..11, 12 = Horizon
   const [leapRule, setLeapRule] = useState<LeapRule>("gregorian");
   const [cycleMode, setCycleMode] = useState<CycleMode>("classic");
@@ -60,7 +86,7 @@ export default function App() {
   const horizon2025to2050 = useMemo(() => {
     const arr = [];
     for (let y = 2025; y <= 2050; y++) {
-      const h = isLeapYear(y, leapRule) ? 14 : 13;
+      const h = getHorizonLength(y, leapRule);
       arr.push({ year: y, horizon: h, isLeap: isLeapYear(y, leapRule) });
     }
     return arr;
@@ -139,6 +165,7 @@ export default function App() {
         {(
           [
             ["covenant", "Universal AI Covenant"],
+            ["rewards", "FederatedRewardsV2"],
             ["calendar", "Calendar & Horizon"],
             ["simulations", "50y & 1,000y Stats"],
             ["drift", "3,000-Year Solar Drift"],
@@ -154,7 +181,7 @@ export default function App() {
             role="tab"
             aria-selected={tab === id}
             className={`tab-btn ${tab === id ? "active" : ""}`}
-            onClick={() => setTab(id)}
+            onClick={() => selectTab(id)}
           >
             {label}
           </button>
@@ -165,11 +192,21 @@ export default function App() {
         <CovenantPanel
           onOpenCalendar={() => {
             setMonth(12);
-            setTab("calendar");
+            selectTab("calendar");
           }}
+          onOpenRewards={() => selectTab("rewards")}
           onAskGemini={(p) => {
             setGeminiPromptSeed(p);
-            setTab("gemini");
+            selectTab("gemini");
+          }}
+        />
+      )}
+
+      {tab === "rewards" && (
+        <FederatedRewardsPanel
+          onAskGemini={(p) => {
+            setGeminiPromptSeed(p);
+            selectTab("gemini");
           }}
         />
       )}
@@ -184,12 +221,20 @@ export default function App() {
                   type="number"
                   min={1900}
                   max={5026}
-                  value={year}
+                  value={yearInput}
                   onChange={(e) => {
-                    const parsed = Number.parseInt(e.target.value, 10);
-                    if (Number.isFinite(parsed)) {
-                      setYear(Math.max(1900, Math.min(5026, parsed)));
+                    const raw = e.target.value;
+                    setYearInput(raw);
+                    const parsed = Number.parseInt(raw, 10);
+                    if (Number.isFinite(parsed) && parsed >= 1900 && parsed <= 5026) {
+                      setYear(parsed);
                     }
+                  }}
+                  onBlur={() => {
+                    const parsed = Number.parseInt(yearInput, 10);
+                    const clamped = Number.isFinite(parsed) ? Math.max(1900, Math.min(5026, parsed)) : year;
+                    setYear(clamped);
+                    setYearInput(String(clamped));
                   }}
                   style={{ width: 110 }}
                 />
@@ -262,7 +307,9 @@ export default function App() {
               <div className="stat-box">
                 <div className="stat-label">Year Classification</div>
                 <div className="stat-value">{leap ? "Leap Year" : "Standard"}</div>
-                <div className="stat-sub">Total solar days: {leap ? 366 : 365}</div>
+                <div className="stat-sub">
+                  Total solar days: {leapRule === "flawless" && leap ? (CORE_DAYS + horizonLen).toFixed(5) : leap ? 366 : 365}
+                </div>
               </div>
               <div className="stat-box">
                 <div className="stat-label">Pillar 9 Horizon</div>

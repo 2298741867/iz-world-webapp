@@ -170,10 +170,12 @@ function executeStep(step) {
     case "run-terraform-check": {
       const tfDir = path.join(ROOT, "terraform");
       if (!fs.existsSync(tfDir)) throw new Error("terraform/ directory missing");
+      const homeBin = process.env.HOME ? path.join(process.env.HOME, ".local", "bin", "terraform") : "";
       const terraformBin = [
+        homeBin,
         "/home/stonewall272727/.local/bin/terraform",
         "terraform",
-      ].find((b) => {
+      ].filter(Boolean).find((b) => {
         try {
           execFileSync(b, ["version"], { stdio: "ignore" });
           return true;

@@ -105,4 +105,38 @@ describe("Cloudflare Worker Gemini Proxy", () => {
     const body = await res.json();
     expect(body.error).toContain("GEMINI_API_KEY");
   });
+
+  it("allows local preview/tunnel origin (4173) and plain-string dev secret bindings", async () => {
+    const req = new Request("https://proxy.example/api/gemini", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "http://127.0.0.1:4173",
+        "CF-Connecting-IP": "198.51.100.8",
+      },
+      body: JSON.stringify({ prompt: "Explain Pillar 9" }),
+    });
+    const res = await worker.fetch(req, {
+      TURNSTILE_SECRET_KEY: "plain-dev-turnstile-secret",
+    });
+    expect(res.status).toBe(403);
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("http://127.0.0.1:4173");
+    const body = await res.json();
+    expect(body.error).toContain("Turnstile");
+  });
+
+  it("allows federated-ai-rewards-covenant.ai.studio origin", async () => {
+    const req = new Request("https://proxy.example/api/gemini", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://federated-ai-rewards-covenant.ai.studio",
+        "CF-Connecting-IP": "198.51.100.9",
+      },
+      body: JSON.stringify({ prompt: "Check Covenant sync" }),
+    });
+    const res = await worker.fetch(req, {});
+    expect(res.status).toBe(503);
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://federated-ai-rewards-covenant.ai.studio");
+  });
 });

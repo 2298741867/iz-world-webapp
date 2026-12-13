@@ -15,11 +15,13 @@
     "agent:genkit:test": "node agents/test-genkit.mjs",
     "journeys": "node journeys/run-journeys.mjs",
     "agent:backup:drive": "python3 agents/backup-to-drive.py",
-    "tunnel": "node agents/tunnel-server.mjs"
+    "tunnel": "node agents/tunnel-server.mjs",
+    "rest-api": "python3 rest-api/run_all.py",
+    "rest-api:test": "python3 -m unittest discover -s rest-api -p 'test_*.py' -v"
   },
   "dependencies": {
     "@genkit-ai/firebase": "^1.45.0",
-    "@genkit-ai/googleai": "^1.28.0",
+    "@genkit-ai/google-genai": "^1.45.0",
     "@google/genai": "^3.7.0",
     "firebase": "^13.4.0",
     "genkit": "^1.45.0",
@@ -36,7 +38,8 @@
   },
   "overrides": {
     "@grpc/grpc-js": "^1.14.7",
-    "@opentelemetry/core": "^2.8.0",
+    "@opentelemetry/context-async-hooks": "^2.12.0",
+    "@opentelemetry/core": "^2.12.0",
     "@opentelemetry/instrumentation-cassandra-driver": "^0.70.0",
     "@opentelemetry/instrumentation-knex": "^0.69.0",
     "@opentelemetry/instrumentation-mongoose": "^0.71.0",
@@ -45,6 +48,10 @@
     "@opentelemetry/instrumentation-pg": "^0.78.0",
     "@opentelemetry/instrumentation-tedious": "^0.44.0",
     "@opentelemetry/propagator-jaeger": "^2.12.0",
+    "@opentelemetry/resources": "^2.12.0",
+    "@opentelemetry/sdk-metrics": "^2.12.0",
+    "@opentelemetry/sdk-trace-base": "^2.12.0",
+    "@opentelemetry/sdk-trace-node": "^2.12.0",
     "glob": "^15.0.0",
     "minimatch": "^11.0.10",
     "uuid": "^11.1.1",
