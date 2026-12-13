@@ -537,42 +537,62 @@ export interface ParsedCsv {
 }
 
 export function parseCsvText(text: string): ParsedCsv {
-  const lines = text
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .filter((l) => l.trim().length > 0);
-  if (lines.length === 0) {
+  const records: string[][] = [];
+  let record: string[] = [];
+  let field = "";
+  let inQuotes = false;
+  let hasContent = false;
+
+  const finishField = () => {
+    record.push(field.trim());
+    field = "";
+  };
+  const finishRecord = () => {
+    finishField();
+    if (record.length > 1 || record[0].length > 0) records.push(record);
+    record = [];
+    hasContent = false;
+  };
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"' && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        field += ch;
+      }
+      hasContent = true;
+      continue;
+    }
+
+    if (ch === '"' && field.trim() === "") {
+      field = "";
+      inQuotes = true;
+      hasContent = true;
+    } else if (ch === ",") {
+      finishField();
+      hasContent = true;
+    } else if (ch === "\n" || ch === "\r") {
+      finishRecord();
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+    } else {
+      field += ch;
+      if (ch.trim()) hasContent = true;
+    }
+  }
+  if (hasContent || field.length > 0 || record.length > 0) finishRecord();
+
+  if (records.length === 0) {
     return { headers: [], rows: [], missing: [], numericColumns: [] };
   }
 
-  const splitLine = (line: string): string[] => {
-    const out: string[] = [];
-    let cur = "";
-    let inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"') {
-        if (inQuotes && line[i + 1] === '"') {
-          cur += '"';
-          i++;
-        } else {
-          inQuotes = !inQuotes;
-        }
-      } else if (ch === "," && !inQuotes) {
-        out.push(cur.trim());
-        cur = "";
-      } else {
-        cur += ch;
-      }
-    }
-    out.push(cur.trim());
-    return out;
-  };
-
-  const headers = splitLine(lines[0]);
+  const headers = records[0].map((header, index) => (index === 0 ? header.replace(/^\uFEFF/, "") : header));
   const rows: Record<string, string>[] = [];
-  for (let i = 1; i < lines.length; i++) {
-    const vals = splitLine(lines[i]);
+  for (const vals of records.slice(1)) {
     const rec: Record<string, string> = {};
     headers.forEach((h, idx) => {
       rec[h] = vals[idx] ?? "";

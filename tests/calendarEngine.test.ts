@@ -68,6 +68,16 @@ describe("iZ.WorlD calendarEngine", () => {
     expect(parsed.numericColumns[0]?.mean).toBe(20);
   });
 
+  it("preserves quoted commas, escaped quotes, and embedded newlines", () => {
+    const csv = '\uFEFFname,notes,value\r\nalpha,"first line\r\nsecond, ""quoted"" line",10\r\nbeta,plain,20';
+    const parsed = parseCsvText(csv);
+
+    expect(parsed.headers).toEqual(["name", "notes", "value"]);
+    expect(parsed.rows).toHaveLength(2);
+    expect(parsed.rows[0].notes).toBe('first line\r\nsecond, "quoted" line');
+    expect(parsed.numericColumns[0]?.mean).toBe(15);
+  });
+
   it("handles small-sample Welch t-test inputs safely without NaN", () => {
     const empty = welchTTest([], [1, 2]);
     expect(Number.isNaN(empty.tStat)).toBe(false);
