@@ -23,8 +23,13 @@
     "@genkit-ai/firebase": "^1.45.0",
     "@genkit-ai/google-genai": "^1.45.0",
     "@google/genai": "^3.7.0",
+    "@opentelemetry/exporter-metrics-otlp-proto": "^0.302.0",
+    "@opentelemetry/exporter-trace-otlp-proto": "^0.302.0",
+    "@opentelemetry/resource-detector-gcp": "^0.61.1",
+    "@opentelemetry/sdk-node": "^0.302.0",
     "firebase": "^13.4.0",
     "genkit": "^1.45.0",
+    "google-auth-library": "^11.4.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -32,7 +37,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "typescript": "^7.0.2",
+    "typescript": "^5.9.3",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
