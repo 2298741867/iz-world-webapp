@@ -87,7 +87,7 @@ jobs:
 
   deploy-firebase:
     needs: monitor-and-verify
-    if: github.event_name == 'push' && vars.FIREBASE_DEPLOY_ENABLED == 'true'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && vars.FIREBASE_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
