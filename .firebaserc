@@ -1,7 +1,6 @@
 {
   "projects": {
     "default": "gen-lang-client-0106820800",
-    "tryagain": "tryagain-5d7c2",
-    "stonewall": "gen-lang-client-0883918808"
+    "staging": "tryagain-5d7c2"
   }
 }

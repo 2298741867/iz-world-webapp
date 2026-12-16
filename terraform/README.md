@@ -18,9 +18,9 @@ Your Firebase project, Web App, and Hosting site are already live. Import them i
 ```bash
 cd terraform
 terraform init
-terraform import google_firebase_project.default projects/gen-lang-client-0883918808
-terraform import google_firebase_web_app.iz_world projects/gen-lang-client-0883918808/webApps/1:243117999813:web:dcf0b197eb38c5a01352ac
-terraform import google_firebase_hosting_site.iz_world projects/gen-lang-client-0883918808/sites/iz-world-calendar-2027
+terraform import google_firebase_project.default projects/gen-lang-client-0106820800
+terraform import google_firebase_web_app.iz_world projects/gen-lang-client-0106820800/webApps/1:948352317865:web:06557defe2c301c3b7ecb8
+terraform import google_firebase_hosting_site.iz_world projects/gen-lang-client-0106820800/sites/gen-lang-client-0106820800
 terraform plan
 ```
 
