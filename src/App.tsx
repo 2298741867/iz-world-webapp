@@ -160,7 +160,7 @@ export default function App() {
           </span>
           <a
             className="pill"
-            href="https://world.izzianity27.org/give"
+            href="https://covenant.izzianity27.org/give"
             target="_blank"
             rel="noopener noreferrer"
           >
