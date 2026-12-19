@@ -39,12 +39,13 @@ const BASE_URL = import.meta.env.BASE_URL || "/";
 const DEFAULT_LIVE_SITE_URL = "https://gen-lang-client-0106820800.web.app";
 const DEFAULT_AI_STUDIO_URL = "https://federated-ai-rewards-covenant.ai.studio/";
 
-function isSafeHttpUrl(url: string): boolean {
+function sanitizeHttpUrl(url: string): string {
   try {
     const parsed = new URL(url);
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
+    return parsed.href;
   } catch {
-    return false;
+    return "";
   }
 }
 
@@ -73,12 +74,13 @@ export const AgentMonitorPanel: React.FC = () => {
     setMsg("");
     try {
       const targetTunnel = (overrideTunnel ?? tunnelInput).trim().replace(/\/+$/, "");
-      if (targetTunnel && isSafeHttpUrl(targetTunnel)) {
-        const res = await fetch(`${targetTunnel}/api/agent-status`).catch(() => null);
+      const safeTargetTunnel = sanitizeHttpUrl(targetTunnel).replace(/\/+$/, "");
+      if (safeTargetTunnel) {
+        const res = await fetch(`${safeTargetTunnel}/api/agent-status`).catch(() => null);
         const data = await parseJsonResponse<AgentStatus>(res);
         if (data && mountedRef.current) {
           setStatus(data);
-          setSourceLabel(`live via Cloudflare Tunnel (${targetTunnel})`);
+          setSourceLabel(`live via Cloudflare Tunnel (${safeTargetTunnel})`);
           return;
         }
       }
@@ -119,13 +121,14 @@ export const AgentMonitorPanel: React.FC = () => {
     const start = performance.now();
     try {
       const targetTunnel = tunnelInput.trim().replace(/\/+$/, "");
-      if (targetTunnel && isSafeHttpUrl(targetTunnel)) {
-        const res = await fetch(`${targetTunnel}/api/trigger-monitor`, { method: "POST" }).catch(() => null);
+      const safeTargetTunnel = sanitizeHttpUrl(targetTunnel).replace(/\/+$/, "");
+      if (safeTargetTunnel) {
+        const res = await fetch(`${safeTargetTunnel}/api/trigger-monitor`, { method: "POST" }).catch(() => null);
         const fresh = await parseJsonResponse<AgentStatus>(res);
         if (fresh && mountedRef.current) {
           setStatus(fresh);
           setLiveBrowserLatency(Math.round(performance.now() - start));
-          setSourceLabel(`live trigger via Cloudflare Tunnel (${targetTunnel})`);
+          setSourceLabel(`live trigger via Cloudflare Tunnel (${safeTargetTunnel})`);
           setMsg("Monitor Agent executed a fresh live health check over Cloudflare Tunnel.");
           return;
         }
@@ -168,7 +171,8 @@ export const AgentMonitorPanel: React.FC = () => {
   }, []);
 
   const activeTunnel = tunnelInput.trim() || status?.tunnelUrl || "";
-  const safeTunnelUrl = isSafeHttpUrl(activeTunnel) ? activeTunnel : "";
+  const safeTunnelUrl = sanitizeHttpUrl(activeTunnel);
+  const safeAiStudioUrl = sanitizeHttpUrl(status?.aiStudioUrl || "") || DEFAULT_AI_STUDIO_URL;
 
   return (
     <>
@@ -214,7 +218,7 @@ export const AgentMonitorPanel: React.FC = () => {
             </div>
             <div className="stat-sub" style={{ wordBreak: "break-all" }}>
               <a
-                href={status?.aiStudioUrl || DEFAULT_AI_STUDIO_URL}
+                href={safeAiStudioUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ color: "#38bdf8" }}

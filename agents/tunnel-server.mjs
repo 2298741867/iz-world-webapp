@@ -233,7 +233,13 @@ server.listen(PORT, HOST, () => {
       const text = chunk.toString();
       process.stdout.write(text);
       const matches = text.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/gi) || [];
-      const tunnelMatch = matches.find((u) => !u.toLowerCase().includes("api.trycloudflare.com"));
+      const tunnelMatch = matches.find((u) => {
+        try {
+          return new URL(u).hostname.toLowerCase() !== "api.trycloudflare.com";
+        } catch {
+          return false;
+        }
+      });
       if (tunnelMatch && tunnelMatch !== activeTunnelUrl) {
         activeTunnelUrl = tunnelMatch;
         fs.writeFileSync(TUNNEL_URL_FILE, activeTunnelUrl + "\n");

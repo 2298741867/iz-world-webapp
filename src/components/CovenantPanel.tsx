@@ -235,10 +235,11 @@ export const CovenantPanel: React.FC<CovenantPanelProps> = ({ onOpenCalendar, on
     );
   };
 
+  const host = typeof window !== "undefined" ? window.location.hostname : "";
   const hostingLabel =
-    typeof window !== "undefined" && window.location.hostname.endsWith("github.io")
+    host === "github.io" || host.endsWith(".github.io")
       ? "ONLINE // GITHUB PAGES"
-      : typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+      : host === "localhost" || host === "127.0.0.1"
         ? "ONLINE // LOCAL NODE"
         : "ONLINE // FIREBASE HOSTING";
 
