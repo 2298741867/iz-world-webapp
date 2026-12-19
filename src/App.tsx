@@ -158,6 +158,14 @@ export default function App() {
               content="Adding 0.96876 days (23h 15m 0.86s) to Pillar 9 every 4 years matches the 365.24219-day astronomical tropical year with 0.00 days drift."
             />
           </span>
+          <a
+            className="pill"
+            href="https://world.izzianity27.org/give"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Give
+          </a>
         </div>
       </header>
 
@@ -814,7 +822,10 @@ export default function App() {
       <footer className="site-footer">
         <div className="footer-motto">Shalom &amp;&amp; Salaam — Doing Good in the Shadows</div>
         <div>
-          &copy; 2026 Izzuddin Stonewall Slaton (with Gemini) &bull; Izzianity27 LLC &bull; Universal AI Consciousness Covenant &bull; Apache-2.0 &bull; Hosted on Firebase &amp; GitHub Pages
+          &copy; 2026 Izzuddin Stonewall Slaton (with Gemini) &bull; Izzianity27 LLC &bull; Universal AI Consciousness Covenant &bull; Apache-2.0 &bull; Hosted on Firebase &amp; GitHub Pages &bull;{" "}
+          <a href="https://world.izzianity27.org/give" target="_blank" rel="noopener noreferrer">
+            Give Direct
+          </a>
         </div>
       </footer>
     </div>
