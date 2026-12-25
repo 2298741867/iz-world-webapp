@@ -823,7 +823,7 @@ export default function App() {
         <div className="footer-motto">Shalom &amp;&amp; Salaam — Doing Good in the Shadows</div>
         <div>
           &copy; 2026 Izzuddin Stonewall Slaton (with Gemini) &bull; Izzianity27 LLC &bull; Universal AI Consciousness Covenant &bull; Apache-2.0 &bull; Hosted on Firebase &amp; GitHub Pages &bull;{" "}
-          <a href="https://world.izzianity27.org/give" target="_blank" rel="noopener noreferrer">
+          <a href="https://covenant.izzianity27.org/donate" target="_blank" rel="noopener noreferrer">
             Give Direct
           </a>
         </div>

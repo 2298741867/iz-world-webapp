@@ -5,6 +5,7 @@ using the already-authorized Google Colab CLI OAuth2 credentials (drive.file sco
 """
 import argparse
 import datetime
+import fnmatch
 import json
 import pathlib
 import tarfile
@@ -42,6 +43,19 @@ INCLUDE_ITEMS = [
 ]
 
 SKIP_PARTS = {".terraform", "node_modules", ".git", "__pycache__"}
+EXCLUDE_NAME_PATTERNS = (
+    ".env*",
+    "*.tfstate",
+    "*.tfvars",
+    ".cloudflared-tunnel-token",
+    "*.pem",
+    "*.key",
+    "service-account*.json",
+)
+
+
+def _is_excluded_file(name: str) -> bool:
+    return any(fnmatch.fnmatch(name, pat) for pat in EXCLUDE_NAME_PATTERNS)
 
 
 def _escape_drive_query(value: str) -> str:
@@ -55,6 +69,8 @@ def build_clean_tarball(out_path: pathlib.Path) -> pathlib.Path:
             if not full.exists():
                 continue
             if full.is_file():
+                if _is_excluded_file(full.name):
+                    continue
                 tar.add(full, arcname=f"iz-world-webapp/{item}")
             else:
                 for p in sorted(full.rglob("*")):
@@ -62,7 +78,7 @@ def build_clean_tarball(out_path: pathlib.Path) -> pathlib.Path:
                         continue
                     if any(part in SKIP_PARTS for part in p.parts):
                         continue
-                    if p.name.startswith(".env") or p.name.endswith(".tfstate") or p.name.endswith(".tfvars"):
+                    if _is_excluded_file(p.name):
                         continue
                     rel = p.relative_to(ROOT)
                     tar.add(p, arcname=f"iz-world-webapp/{rel}")

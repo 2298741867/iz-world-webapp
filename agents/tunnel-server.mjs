@@ -49,7 +49,17 @@ const MIME = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+  ".webp": "image/webp",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".txt": "text/plain; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
 };
+
+const LOOPBACK_ADDRS = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+const PROXY_HEADERS = ["cf-connecting-ip", "x-forwarded-for", "x-real-ip", "cf-ray"];
 
 let activeTunnelUrl = null;
 
@@ -76,7 +86,10 @@ function isAuthorizedTrigger(req) {
     const b = Buffer.from(TRIGGER_TOKEN);
     return a.length === b.length && crypto.timingSafeEqual(a, b);
   }
-  // Without MONITOR_TRIGGER_TOKEN, allow direct loopback requests and rate-limit proxied ones
+  // Without MONITOR_TRIGGER_TOKEN, allow only direct non-proxied loopback requests
+  const remoteAddr = req.socket?.remoteAddress || "";
+  if (!LOOPBACK_ADDRS.has(remoteAddr)) return false;
+  if (PROXY_HEADERS.some((h) => req.headers[h] !== undefined)) return false;
   const origin = req.headers.origin;
   return !origin || ALLOWED_ORIGINS.has(origin) || (activeTunnelUrl && origin === activeTunnelUrl);
 }
@@ -153,6 +166,12 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (reqPath === "/api" || reqPath.startsWith("/api/")) {
+      res.writeHead(404, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "API route not found", path: reqPath }));
+      return;
+    }
+
     // Static files from dist/ with strict path-traversal guard + SPA fallback
     const safeRel = reqPath === "/" ? "index.html" : reqPath.replace(/^\/+/, "");
     let filePath = path.resolve(DIST_DIR, safeRel);
@@ -167,7 +186,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const ext = path.extname(filePath);
+    const ext = path.extname(filePath).toLowerCase();
     res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream" });
     const stream = fs.createReadStream(filePath);
     stream.on("error", () => {

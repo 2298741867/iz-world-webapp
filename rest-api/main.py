@@ -182,10 +182,10 @@ def _year_start_weekday_index(target_year: int, rule: LeapRule, base_year: int =
 
 
 class TelemetryInput(BaseModel):
-    latency_ms: float = Field(..., ge=0, description="Observed HTTP probe latency in milliseconds")
-    uptime_pct: float = Field(..., ge=0, le=100, description="Observed uptime percentage [0..100]")
-    solar_drift_days: float = Field(0.0, description="Calendar drift in solar days")
-    covenant_signals: float = Field(9.0, ge=0, le=9, description="Active Covenant pillar signals [0..9]")
+    latency_ms: float = Field(..., ge=0, allow_inf_nan=False, description="Observed HTTP probe latency in milliseconds")
+    uptime_pct: float = Field(..., ge=0, le=100, allow_inf_nan=False, description="Observed uptime percentage [0..100]")
+    solar_drift_days: float = Field(0.0, allow_inf_nan=False, description="Calendar drift in solar days")
+    covenant_signals: float = Field(9.0, ge=0, le=9, allow_inf_nan=False, description="Active Covenant pillar signals [0..9]")
 
 
 @app.get("/health")
