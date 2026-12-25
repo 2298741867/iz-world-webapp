@@ -26,3 +26,4 @@ crash.log
 crash.*.log
 override.tf
 override.tf.json
+.cloudflared-tunnel-token
