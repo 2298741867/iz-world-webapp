@@ -23,6 +23,21 @@ describe("SEO metadata and crawl files", () => {
     expect(sitemap).toContain("https://lab.izzianity27.org/");
   });
 
+  it("replaces the broken $1.27 Stripe checkout with flexible voluntary support", () => {
+    const links = readFileSync(new URL("../src/supportLinks.ts", import.meta.url), "utf8");
+    const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+    const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+    expect(links).not.toContain("https://buy.stripe.com/4gM5kD5tZ2Nd1GK7kYeME0a");
+    expect(app).not.toContain("https://buy.stripe.com/4gM5kD5tZ2Nd1GK7kYeME0a");
+    expect(html).not.toContain("https://buy.stripe.com/4gM5kD5tZ2Nd1GK7kYeME0a");
+    expect(links).toContain("https://donate.stripe.com/dRm8wP6y35Zpdps8p2eME0b");
+    expect(links).toContain("Voluntary support — choose amount");
+    expect(links).toContain("https://buy.stripe.com/00weVd6y35Zp3OS0WAeME06");
+    expect(links).toContain("https://buy.stripe.com/00waEX09FgE32KO9t6eME08");
+    expect(links).toContain("https://buy.stripe.com/cNieVdbSn9bB0CGcFieME09");
+    expect(links).toContain("https://covenant.izzianity27.org/give");
+  });
+
   it("does not link the down AI Studio rewards app", () => {
     const panel = readFileSync(new URL("../src/components/AgentMonitorPanel.tsx", import.meta.url), "utf8");
     const covenant = readFileSync(new URL("../src/components/CovenantPanel.tsx", import.meta.url), "utf8");

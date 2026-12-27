@@ -843,7 +843,7 @@ export default function App() {
         <h2 id="support-heading">Keep this lab online</h2>
         <p className="muted">
           The calendar, covenant portal, and Gemini tools stay free. Voluntary Stripe support helps cover domains,
-          hosting, and AI tokens. This is not a charitable donation.
+          hosting, and AI tokens. Use the flexible link to choose any amount. This is not a charitable donation.
         </p>
         <div className="support-links">
           {SUPPORT_TIERS.map((tier) => (

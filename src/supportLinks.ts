@@ -1,12 +1,13 @@
 /** Verified from https://covenant.izzianity27.org/donate and izzianity27-site/site/donate.html */
 export const SUPPORT_PAGE_URL = "https://covenant.izzianity27.org/donate";
 export const GIVE_DIRECT_URL = "https://covenant.izzianity27.org/give";
+export const VOLUNTARY_SUPPORT_URL = "https://donate.stripe.com/dRm8wP6y35Zpdps8p2eME0b";
 
 export const SUPPORT_TIERS = [
   {
-    id: "monthly127",
-    label: "$1.27 / month",
-    href: "https://buy.stripe.com/4gM5kD5tZ2Nd1GK7kYeME0a",
+    id: "voluntaryCustom",
+    label: "Voluntary support — choose amount",
+    href: VOLUNTARY_SUPPORT_URL,
   },
   {
     id: "monthly527",
