@@ -35,20 +35,17 @@ export const AnchoredTooltip: React.FC<AnchoredTooltipProps> = ({
     }
   }, [tooltipId, mode]);
 
-  const triggerAttrs: Record<string, string> =
+  const anchorName = `--${tooltipId}`;
+  const triggerAttrs =
     mode === "toggletip"
       ? {
           interestfor: tooltipId,
-          popovertarget: tooltipId,
-          popovertargetaction: "show",
+          popoverTarget: tooltipId,
+          popoverTargetAction: "show" as const,
         }
       : {
           interestfor: tooltipId,
         };
-
-  const popoverAttrs: Record<string, string> = {
-    popover: "hint",
-  };
 
   return (
     <span ref={wrapRef} className="tooltip-wrap">
@@ -57,11 +54,17 @@ export const AnchoredTooltip: React.FC<AnchoredTooltipProps> = ({
         className={triggerClassName}
         aria-label={ariaLabel}
         onClick={onClick}
+        style={{ anchorName } as React.CSSProperties}
         {...triggerAttrs}
       >
         {triggerLabel}
       </button>
-      <div id={tooltipId} className="anchored-tooltip" {...popoverAttrs}>
+      <div
+        id={tooltipId}
+        className="anchored-tooltip"
+        popover="hint"
+        style={{ positionAnchor: anchorName } as React.CSSProperties}
+      >
         <div className="anchored-tooltip-body">
           <div className="anchored-tooltip-inner">{content}</div>
         </div>

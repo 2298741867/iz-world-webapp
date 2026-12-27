@@ -200,6 +200,11 @@ textarea {
   font-family: inherit;
 }
 
+code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 button.primary {
   background: linear-gradient(135deg, var(--accent), #4f46e5);
   color: #fff;
@@ -563,8 +568,8 @@ th {
   .anchored-tooltip {
     position: fixed;
     inset: auto;
-    margin: 0 0 10px 0;
-    position-area: block-start;
+    margin: 10px 0 0 0;
+    position-area: block-end;
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   }
 }
@@ -638,9 +643,9 @@ th {
   }
 
   .anchored-tooltip-body::before {
-    content: "▼" / "";
+    content: "▲" / "";
     position: absolute;
-    inset-block-end: -11px;
+    inset-block-start: -11px;
     inset-inline-start: 50%;
     translate: -50% 0;
     font-size: 11px;
@@ -651,13 +656,13 @@ th {
 
   @container anchored(fallback: flip-block) {
     .anchored-tooltip-body {
-      margin-block-start: 10px;
+      margin-block-end: 10px;
     }
 
     .anchored-tooltip-body::before {
-      content: "▲" / "";
-      inset-block-start: -11px;
-      inset-block-end: auto;
+      content: "▼" / "";
+      inset-block-end: -11px;
+      inset-block-start: auto;
     }
   }
 }

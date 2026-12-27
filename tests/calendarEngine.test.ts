@@ -68,6 +68,16 @@ describe("iZ.WorlD calendarEngine", () => {
     expect(parsed.numericColumns[0]?.mean).toBe(20);
   });
 
+  it("computes numeric stats for a single-row CSV", () => {
+    const parsed = parseCsvText("name,value\nalpha,10\n");
+    expect(parsed.rows).toHaveLength(1);
+    expect(parsed.numericColumns[0]?.column).toBe("value");
+    expect(parsed.numericColumns[0]?.count).toBe(1);
+    expect(parsed.numericColumns[0]?.mean).toBe(10);
+    expect(parsed.numericColumns[0]?.min).toBe(10);
+    expect(parsed.numericColumns[0]?.max).toBe(10);
+  });
+
   it("preserves quoted commas, escaped quotes, and embedded newlines", () => {
     const csv = '\uFEFFname,notes,value\r\nalpha,"first line\r\nsecond, ""quoted"" line",10\r\nbeta,plain,20';
     const parsed = parseCsvText(csv);

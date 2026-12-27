@@ -621,7 +621,8 @@ export function parseCsvText(text: string): ParsedCsv {
         parsedNums.push(num);
       }
     }
-    if (parsedNums.length >= Math.max(2, Math.floor(rows.length * 0.5))) {
+    const minNumericCount = rows.length <= 1 ? 1 : Math.max(2, Math.floor(rows.length * 0.5));
+    if (parsedNums.length >= minNumericCount) {
       const mean = parsedNums.reduce((a, b) => a + b, 0) / parsedNums.length;
       const min = Math.min(...parsedNums);
       const max = Math.max(...parsedNums);

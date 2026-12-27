@@ -77,6 +77,14 @@ class TestIzWorldRestApi(unittest.TestCase):
         self.assertEqual(lower_headers.get("x-content-type-options"), "nosniff")
         self.assertEqual(lower_headers.get("x-frame-options"), "DENY")
 
+    def test_cors_allows_live_custom_domains(self):
+        for origin in ("https://world.izzianity27.org", "https://lab.izzianity27.org"):
+            status, headers, body = self._request("GET", "/health", headers={"Origin": origin})
+            self.assertEqual(status, 200)
+            self.assertEqual(body["status"], "ok")
+            lower_headers = {k.lower(): v for k, v in headers.items()}
+            self.assertEqual(lower_headers.get("access-control-allow-origin"), origin)
+
     def test_horizon_gregorian_and_flawless_century_parity(self):
         status, _, r2027 = self._request("GET", "/api/v1/calendar/horizon/2027?rule=gregorian")
         self.assertEqual(status, 200)

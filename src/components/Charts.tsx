@@ -1,27 +1,44 @@
 import React from "react";
 import { BIOLOGICAL_CLOCK, BiologicalStage, DriftPoint } from "../calendarEngine";
 
+export function buildBarChartTicks(maxVal: number): number[] {
+  const safeMax = Math.max(1, maxVal);
+  if (safeMax <= 5) {
+    const top = Math.ceil(safeMax);
+    return Array.from({ length: top + 1 }, (_, i) => i);
+  }
+  return [0, 0.25, 0.5, 0.75, 1].map((t) => safeMax * t);
+}
+
+export function formatBarChartTick(value: number): string {
+  if (Math.abs(value - Math.round(value)) < 1e-6) return String(Math.round(value));
+  if (Math.abs(value) >= 100) return String(Math.round(value));
+  return value.toFixed(1);
+}
+
 export const SimpleBarChart: React.FC<{
   data: { label: string; value: number; color?: string }[];
   yLabel?: string;
   height?: number;
 }> = ({ data, yLabel, height = 220 }) => {
   const width = 760;
-  const pad = { top: 20, right: 20, bottom: 52, left: 48 };
+  const pad = { top: 20, right: 20, bottom: 58, left: 68 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
   const maxVal = Math.max(1, ...data.map((d) => d.value));
+  const ticks = buildBarChartTicks(maxVal);
   const barW = plotW / Math.max(1, data.length);
+  const rotateLabels = data.length > 6 || data.some((d) => d.label.length > 8);
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="svg-chart">
-      {[0, 0.25, 0.5, 0.75, 1].map((t) => {
-        const y = pad.top + plotH * (1 - t);
+      {ticks.map((tick) => {
+        const y = pad.top + plotH * (1 - tick / maxVal);
         return (
-          <g key={t}>
+          <g key={tick}>
             <line x1={pad.left} x2={width - pad.right} y1={y} y2={y} stroke="#26314a" strokeDasharray="3 3" />
             <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="10" fill="#93a3c2">
-              {Math.round(maxVal * t)}
+              {formatBarChartTick(tick)}
             </text>
           </g>
         );
@@ -41,11 +58,11 @@ export const SimpleBarChart: React.FC<{
             </text>
             <text
               x={x + w / 2}
-              y={height - pad.bottom + 14}
-              textAnchor="middle"
+              y={height - pad.bottom + 16}
+              textAnchor={rotateLabels ? "end" : "middle"}
               fontSize="10"
               fill="#93a3c2"
-              transform={data.length > 10 ? `rotate(-32 ${x + w / 2} ${height - pad.bottom + 14})` : undefined}
+              transform={rotateLabels ? `rotate(-32 ${x + w / 2} ${height - pad.bottom + 16})` : undefined}
             >
               {d.label}
             </text>
@@ -53,7 +70,7 @@ export const SimpleBarChart: React.FC<{
         );
       })}
       {yLabel && (
-        <text x={14} y={height / 2} textAnchor="middle" fontSize="11" fill="#93a3c2" transform={`rotate(-90 14 ${height / 2})`}>
+        <text x={16} y={height / 2} textAnchor="middle" fontSize="11" fill="#93a3c2" transform={`rotate(-90 16 ${height / 2})`}>
           {yLabel}
         </text>
       )}
