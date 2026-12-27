@@ -135,7 +135,13 @@ describe("Cloudflare Worker Gemini Proxy", () => {
   });
 
   it("allows live custom-domain origins used by world/lab deployments", async () => {
-    for (const origin of ["https://world.izzianity27.org", "https://lab.izzianity27.org"]) {
+    for (const origin of [
+      "https://world.izzianity27.org",
+      "https://lab.izzianity27.org",
+      "https://gen-lang-client-0106820800.web.app",
+      "https://iz-world-calendar-2027.firebaseapp.com",
+      "https://izzian-guardian.stonewall2293221231-67c.workers.dev",
+    ]) {
       const req = new Request("https://proxy.example/api/gemini", {
         method: "POST",
         headers: {

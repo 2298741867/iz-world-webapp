@@ -75,7 +75,7 @@ variable "ml_models_bucket_name" {
 }
 
 variable "ai_studio_app_url" {
-  description = "Linked Google AI Studio FederatedRewardsV2 live app URL"
+  description = "Linked FederatedRewardsV2 live app URL"
   type        = string
-  default     = "https://federated-ai-rewards-covenant.ai.studio/"
+  default     = "https://gen-lang-client-0106820800.web.app/#rewards"
 }

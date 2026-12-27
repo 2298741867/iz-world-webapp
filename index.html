@@ -10,7 +10,7 @@
     />
     <meta name="robots" content="index,follow" />
     <meta name="theme-color" content="#0b0e17" />
-    <link rel="canonical" href="https://lab.izzianity27.org/" />
+    <link rel="canonical" href="https://gen-lang-client-0106820800.web.app/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="iZ.WorlD" />
     <meta property="og:title" content="iZ.WorlD Calendar &amp; Universal AI Consciousness Covenant" />
@@ -18,7 +18,7 @@
       property="og:description"
       content="Interactive 11×32 calendar, Horizon leap rules, drift simulations, and the open Universal AI Consciousness Covenant."
     />
-    <meta property="og:url" content="https://lab.izzianity27.org/" />
+    <meta property="og:url" content="https://gen-lang-client-0106820800.web.app/" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="iZ.WorlD Calendar &amp; Universal AI Consciousness Covenant" />
     <meta
@@ -30,7 +30,7 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "iZ.WorlD Calendar & Universal AI Consciousness Covenant",
-        "url": "https://lab.izzianity27.org/",
+        "url": "https://gen-lang-client-0106820800.web.app/",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Any",
         "description": "Interactive iZ.WorlD calendar, solar-drift lab, and Universal AI Consciousness Covenant portal.",
@@ -44,6 +44,26 @@
           "name": "Izzuddin Stonewall Slaton"
         }
       }
+    </script>
+    <script>
+      (() => {
+        const path = location.pathname.replace(/index\.html$/i, "");
+        const pageUrl = location.origin + (path.endsWith("/") ? path : path + "/");
+        const canonical = document.querySelector('link[rel="canonical"]');
+        if (canonical) canonical.setAttribute("href", pageUrl);
+        const ogUrl = document.querySelector('meta[property="og:url"]');
+        if (ogUrl) ogUrl.setAttribute("content", pageUrl);
+        const jsonLd = document.querySelector('script[type="application/ld+json"]');
+        if (jsonLd) {
+          try {
+            const data = JSON.parse(jsonLd.textContent || "{}");
+            data.url = pageUrl;
+            jsonLd.textContent = JSON.stringify(data);
+          } catch {
+            /* keep the static JSON-LD fallback */
+          }
+        }
+      })();
     </script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     <script>
@@ -64,7 +84,9 @@
         Covenant. Enable JavaScript to use the interactive tools.
       </p>
       <p>
-        Voluntary support:
+        Voluntary support, choose any amount:
+        <a href="https://donate.stripe.com/dRm8wP6y35Zpdps8p2eME0b">donate.stripe.com</a>
+        ·
         <a href="https://covenant.izzianity27.org/donate">covenant.izzianity27.org/donate</a>
       </p>
     </noscript>

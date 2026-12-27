@@ -56,6 +56,7 @@ const MIME = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
   ".md": "text/markdown; charset=utf-8",
   ".webmanifest": "application/manifest+json; charset=utf-8",
 };
@@ -79,6 +80,47 @@ function setSecurityAndCorsHeaders(req, res) {
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   }
+}
+
+function stripTrailingSlashes(value) {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) end -= 1;
+  return value.slice(0, end);
+}
+
+function isSafeHostHeader(host) {
+  if (!host || host.length > 253) return false;
+  for (let i = 0; i < host.length; i += 1) {
+    const ch = host[i];
+    const code = host.charCodeAt(i);
+    const allowed =
+      (code >= 48 && code <= 57) ||
+      (code >= 65 && code <= 90) ||
+      (code >= 97 && code <= 122) ||
+      ch === "." ||
+      ch === "-" ||
+      ch === ":" ||
+      ch === "[" ||
+      ch === "]";
+    if (!allowed) return false;
+  }
+  return true;
+}
+
+function siteOriginFromRequest(req) {
+  const hostHeader = String(req.headers.host || `${HOST}:${PORT}`).split(",")[0].trim();
+  const protoHeader = String(req.headers["x-forwarded-proto"] || "https").split(",")[0].trim().toLowerCase();
+  const proto = protoHeader === "http" ? "http" : "https";
+  const host = isSafeHostHeader(hostHeader) ? hostHeader : `${HOST}:${PORT}`;
+  return stripTrailingSlashes(`${proto}://${host}`);
+}
+
+function xmlEscape(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 function isAuthorizedTrigger(req) {
@@ -172,6 +214,33 @@ const server = http.createServer(async (req, res) => {
     if (reqPath === "/api" || reqPath.startsWith("/api/")) {
       res.writeHead(404, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ error: "API route not found", path: reqPath }));
+      return;
+    }
+
+    const siteOrigin = siteOriginFromRequest(req);
+
+    if (reqPath === "/robots.txt" || reqPath === "/sitemap.xml") {
+      const seoFile = path.join(DIST_DIR, reqPath.slice(1));
+      if (fs.existsSync(seoFile) && fs.statSync(seoFile).isFile()) {
+        let body = fs.readFileSync(seoFile, "utf8");
+        if (reqPath === "/robots.txt") {
+          body = body.replace(/Sitemap:\s*\S+/i, `Sitemap: ${xmlEscape(siteOrigin)}/sitemap.xml`);
+        }
+        res.writeHead(200, {
+          "Content-Type": reqPath === "/robots.txt" ? "text/plain; charset=utf-8" : "application/xml; charset=utf-8",
+        });
+        res.end(body);
+        return;
+      }
+      if (reqPath === "/robots.txt") {
+        res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end(`User-agent: *\nAllow: /\nDisallow: /agent-status.json\n\nSitemap: ${xmlEscape(siteOrigin)}/sitemap.xml\n`);
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8" });
+      res.end(
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${xmlEscape(siteOrigin)}/</loc>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`
+      );
       return;
     }
 

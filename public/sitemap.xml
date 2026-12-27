@@ -16,6 +16,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://iz-world-calendar-2027.web.app/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://2298741867.github.io/iz-world-webapp/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>

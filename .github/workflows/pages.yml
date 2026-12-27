@@ -47,8 +47,10 @@ jobs:
         run: |
           if [ -n "$PAGES_BASE" ]; then
             export VITE_BASE_PATH="${PAGES_BASE%/}/"
+            export SITE_ORIGIN="https://2298741867.github.io${PAGES_BASE%/}"
           else
             export VITE_BASE_PATH="/"
+            export SITE_ORIGIN="https://2298741867.github.io"
           fi
           npm run build
           cp dist/index.html dist/404.html
