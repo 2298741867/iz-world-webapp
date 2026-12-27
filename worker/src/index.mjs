@@ -103,18 +103,16 @@ export default {
       return new Response(null, { status: 204, headers });
     }
 
-    if (request.method === "GET" && url.pathname === "/health") {
-      return new Response(
-        JSON.stringify({
-          status: "ok",
-          service: "iz-world-gemini-proxy",
-          secretsStoreBound: Boolean(env.GEMINI_API_KEY),
-          jwtSecretBound: Boolean(env.JWT_SECRET),
-          turnstileEnforced: Boolean(env.TURNSTILE_SECRET_KEY),
-          timestamp: new Date().toISOString(),
-        }),
-        { status: 200, headers }
-      );
+    if ((request.method === "GET" || request.method === "HEAD") && url.pathname === "/health") {
+      const payload = JSON.stringify({
+        status: "ok",
+        service: "iz-world-gemini-proxy",
+        secretsStoreBound: Boolean(env.GEMINI_API_KEY),
+        jwtSecretBound: Boolean(env.JWT_SECRET),
+        turnstileEnforced: Boolean(env.TURNSTILE_SECRET_KEY),
+        timestamp: new Date().toISOString(),
+      });
+      return new Response(request.method === "HEAD" ? null : payload, { status: 200, headers });
     }
 
     if (request.method === "POST" && url.pathname === "/api/gemini") {

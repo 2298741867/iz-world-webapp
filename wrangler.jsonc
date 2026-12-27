@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  // Production izzian-guardian currently auto-configures this Vite SPA during
+  // Workers Builds because no root Wrangler file is committed. Checking in the
+  // same asset settings keeps `wrangler deploy` deterministic. The empty
+  // `previews` block is required by `wrangler preview` on non-main branches
+  // and does not change production routes, bindings, or secrets.
+  "name": "izzian-guardian",
+  "compatibility_date": "2026-12-17",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  "preview_urls": true,
+  "previews": {}
+}
