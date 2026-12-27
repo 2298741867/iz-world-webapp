@@ -21,6 +21,15 @@ describe("Cloudflare Worker Gemini Proxy", () => {
     expect(res.headers.get("X-Frame-Options")).toBe("DENY");
   });
 
+  it("responds to HEAD /health for uptime checks", async () => {
+    const req = new Request("https://proxy.example/health", { method: "HEAD" });
+    const res = await worker.fetch(req, {
+      GEMINI_API_KEY: { get: async () => "test-key" },
+    });
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe("");
+  });
+
   it("rejects POST /api/gemini when Origin header is missing or disallowed", async () => {
     const noOriginReq = new Request("https://proxy.example/api/gemini", {
       method: "POST",

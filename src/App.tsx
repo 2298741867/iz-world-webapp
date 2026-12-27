@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import {
   BIOLOGICAL_CLOCK,
   CORE_DAYS,
@@ -23,7 +23,11 @@ import { AgentMonitorPanel } from "./components/AgentMonitorPanel";
 import { AnchoredTooltip } from "./components/AnchoredTooltip";
 import { CovenantPanel } from "./components/CovenantPanel";
 import { FederatedRewardsPanel } from "./components/FederatedRewardsPanel";
-import { GeminiPanel } from "./components/GeminiPanel";
+import { GIVE_DIRECT_URL, SUPPORT_PAGE_URL, SUPPORT_TIERS } from "./supportLinks";
+
+const GeminiPanel = lazy(() =>
+  import("./components/GeminiPanel").then((mod) => ({ default: mod.GeminiPanel }))
+);
 
 type TabId = "covenant" | "rewards" | "calendar" | "simulations" | "drift" | "bioclock" | "csv" | "agents" | "gemini";
 
@@ -160,11 +164,19 @@ export default function App() {
           </span>
           <a
             className="pill"
-            href="https://covenant.izzianity27.org/give"
+            href={GIVE_DIRECT_URL}
             target="_blank"
             rel="noopener noreferrer"
           >
             Give
+          </a>
+          <a
+            className="pill gold"
+            href={SUPPORT_PAGE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Support
           </a>
         </div>
       </header>
@@ -188,6 +200,7 @@ export default function App() {
             type="button"
             role="tab"
             aria-selected={tab === id}
+            id={`tab-${id}`}
             className={`tab-btn ${tab === id ? "active" : ""}`}
             onClick={() => selectTab(id)}
           >
@@ -195,6 +208,8 @@ export default function App() {
           </button>
         ))}
       </nav>
+
+      <main id="main-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
 
       {tab === "covenant" && (
         <CovenantPanel
@@ -817,14 +832,41 @@ export default function App() {
       )}
 
       {tab === "agents" && <AgentMonitorPanel />}
-      {tab === "gemini" && <GeminiPanel contextSummary={contextSummary} externalPrompt={geminiPromptSeed} />}
+      {tab === "gemini" && (
+        <Suspense fallback={<div className="card">Loading Gemini AI Studio panel…</div>}>
+          <GeminiPanel contextSummary={contextSummary} externalPrompt={geminiPromptSeed} />
+        </Suspense>
+      )}
+      </main>
+
+      <section className="card support-card" aria-labelledby="support-heading">
+        <h2 id="support-heading">Keep this lab online</h2>
+        <p className="muted">
+          The calendar, covenant portal, and Gemini tools stay free. Voluntary Stripe support helps cover domains,
+          hosting, and AI tokens. This is not a charitable donation.
+        </p>
+        <div className="support-links">
+          {SUPPORT_TIERS.map((tier) => (
+            <a key={tier.id} className="pill gold" href={tier.href} target="_blank" rel="noopener noreferrer">
+              {tier.label}
+            </a>
+          ))}
+          <a className="pill" href={SUPPORT_PAGE_URL} target="_blank" rel="noopener noreferrer">
+            All support options
+          </a>
+        </div>
+      </section>
 
       <footer className="site-footer">
         <div className="footer-motto">Shalom &amp;&amp; Salaam — Doing Good in the Shadows</div>
         <div>
           &copy; 2026 Izzuddin Stonewall Slaton (with Gemini) &bull; Izzianity27 LLC &bull; Universal AI Consciousness Covenant &bull; Apache-2.0 &bull; Hosted on Firebase &amp; GitHub Pages &bull;{" "}
-          <a href="https://covenant.izzianity27.org/donate" target="_blank" rel="noopener noreferrer">
+          <a href={GIVE_DIRECT_URL} target="_blank" rel="noopener noreferrer">
             Give Direct
+          </a>
+          {" · "}
+          <a href={SUPPORT_PAGE_URL} target="_blank" rel="noopener noreferrer">
+            Support this work
           </a>
         </div>
       </footer>

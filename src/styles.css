@@ -72,6 +72,21 @@ body {
   color: #ddd6fe;
 }
 
+a.pill {
+  text-decoration: none;
+}
+
+.support-card h2 {
+  margin-bottom: 8px;
+}
+
+.support-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .pill.emerald {
   background: rgba(16, 185, 129, 0.15);
   border-color: rgba(16, 185, 129, 0.4);
@@ -135,7 +150,7 @@ body {
 
 .grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 16px;
 }
 
