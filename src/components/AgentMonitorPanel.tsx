@@ -37,7 +37,7 @@ interface AgentStatus {
 
 const BASE_URL = import.meta.env.BASE_URL || "/";
 const DEFAULT_LIVE_SITE_URL = "https://gen-lang-client-0106820800.web.app";
-const DEFAULT_AI_STUDIO_URL = "https://federated-ai-rewards-covenant.ai.studio/";
+const DEFAULT_REWARDS_PORTAL_URL = "#rewards";
 
 function sanitizeHttpUrl(url: string): string {
   try {
@@ -172,7 +172,7 @@ export const AgentMonitorPanel: React.FC = () => {
 
   const activeTunnel = tunnelInput.trim() || status?.tunnelUrl || "";
   const safeTunnelUrl = sanitizeHttpUrl(activeTunnel);
-  const safeAiStudioUrl = sanitizeHttpUrl(status?.aiStudioUrl || "") || DEFAULT_AI_STUDIO_URL;
+  const safeRewardsPortalUrl = DEFAULT_REWARDS_PORTAL_URL;
 
   return (
     <>
@@ -199,7 +199,7 @@ export const AgentMonitorPanel: React.FC = () => {
           </div>
 
           <div className="stat-box">
-            <div className="stat-label">AI Studio App (.ai.studio)</div>
+            <div className="stat-label">Federated Rewards portal</div>
             <div
               className="stat-value"
               style={{
@@ -217,13 +217,8 @@ export const AgentMonitorPanel: React.FC = () => {
                 : "CHECKING"}
             </div>
             <div className="stat-sub" style={{ wordBreak: "break-all" }}>
-              <a
-                href={safeAiStudioUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: "#38bdf8" }}
-              >
-                federated-ai-rewards-covenant.ai.studio
+              <a href={safeRewardsPortalUrl} style={{ color: "#38bdf8" }}>
+                Open embedded rewards portal
               </a>
             </div>
           </div>
@@ -286,7 +281,7 @@ export const AgentMonitorPanel: React.FC = () => {
                   <tr>
                     <th>Timestamp (UTC)</th>
                     <th>Firebase Site</th>
-                    <th>AI Studio</th>
+                    <th>Rewards portal</th>
                     <th>Latency</th>
                     <th>Tunnel</th>
                   </tr>

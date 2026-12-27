@@ -1,5 +1,27 @@
+import fs from "node:fs";
+import path from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+
+function seoOriginPlugin() {
+  return {
+    name: "seo-origin",
+    closeBundle() {
+      const origin = (process.env.SITE_ORIGIN || "https://gen-lang-client-0106820800.web.app").replace(/\/+$/, "");
+      const robotsPath = path.resolve("dist/robots.txt");
+      const robots = [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /agent-status.json",
+        "",
+        `Sitemap: ${origin}/sitemap.xml`,
+        "",
+      ].join("\n");
+      fs.mkdirSync(path.dirname(robotsPath), { recursive: true });
+      fs.writeFileSync(robotsPath, robots);
+    },
+  };
+}
 
 export default defineConfig(() => {
   // Security: Never statically inline GEMINI_API_KEY / API_KEY into client
@@ -7,7 +29,7 @@ export default defineConfig(() => {
   const base = process.env.VITE_BASE_PATH || "/";
   return {
     base,
-    plugins: [react()],
+    plugins: [react(), seoOriginPlugin()],
     define: {
       "process.env.API_KEY": JSON.stringify(""),
       "process.env.GEMINI_API_KEY": JSON.stringify(""),

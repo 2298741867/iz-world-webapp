@@ -62,6 +62,7 @@ jobs:
         env:
           GEMINI_API_KEY: ""
           API_KEY: ""
+          SITE_ORIGIN: https://gen-lang-client-0106820800.web.app
         run: npm run build
 
       - name: Run unit test suite
@@ -102,6 +103,7 @@ jobs:
       - env:
           GEMINI_API_KEY: ""
           API_KEY: ""
+          SITE_ORIGIN: https://gen-lang-client-0106820800.web.app
         run: npm run build
       - name: Check Firebase deploy secret
         id: check_secret

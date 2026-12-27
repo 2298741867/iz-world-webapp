@@ -56,6 +56,7 @@ const MIME = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".txt": "text/plain; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
   ".md": "text/markdown; charset=utf-8",
   ".webmanifest": "application/manifest+json; charset=utf-8",
 };
@@ -172,6 +173,35 @@ const server = http.createServer(async (req, res) => {
     if (reqPath === "/api" || reqPath.startsWith("/api/")) {
       res.writeHead(404, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ error: "API route not found", path: reqPath }));
+      return;
+    }
+
+    const requestHost = String(req.headers.host || `${HOST}:${PORT}`).split(",")[0].trim();
+    const requestProto = String(req.headers["x-forwarded-proto"] || "https").split(",")[0].trim() || "https";
+    const siteOrigin = `${requestProto}://${requestHost}`.replace(/\/+$/, "");
+
+    if (reqPath === "/robots.txt" || reqPath === "/sitemap.xml") {
+      const seoFile = path.join(DIST_DIR, reqPath.slice(1));
+      if (fs.existsSync(seoFile) && fs.statSync(seoFile).isFile()) {
+        let body = fs.readFileSync(seoFile, "utf8");
+        if (reqPath === "/robots.txt") {
+          body = body.replace(/Sitemap:\s*\S+/i, `Sitemap: ${siteOrigin}/sitemap.xml`);
+        }
+        res.writeHead(200, {
+          "Content-Type": reqPath === "/robots.txt" ? "text/plain; charset=utf-8" : "application/xml; charset=utf-8",
+        });
+        res.end(body);
+        return;
+      }
+      if (reqPath === "/robots.txt") {
+        res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end(`User-agent: *\nAllow: /\nDisallow: /agent-status.json\n\nSitemap: ${siteOrigin}/sitemap.xml\n`);
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8" });
+      res.end(
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${siteOrigin}/</loc>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`
+      );
       return;
     }
 
