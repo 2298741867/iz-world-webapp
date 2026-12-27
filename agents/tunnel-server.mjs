@@ -34,6 +34,7 @@ const ALLOWED_ORIGINS = new Set(
     "https://iz-world-covenant-2027.web.app",
     "https://iz-world-calendar-2027.web.app",
     "https://tryagain-5d7c2.web.app",
+    "https://world.izzianity27.org",
     "https://lab.izzianity27.org",
     "https://2298741867.github.io",
     `http://127.0.0.1:${PORT}`,
@@ -68,7 +69,8 @@ function setSecurityAndCorsHeaders(req, res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  // Match firebase.json so Pollux Live Talk can use microphone / display-capture.
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(self), display-capture=(self), geolocation=()");
 
   const origin = req.headers.origin;
   if (origin && (ALLOWED_ORIGINS.has(origin) || (activeTunnelUrl && origin === activeTunnelUrl))) {

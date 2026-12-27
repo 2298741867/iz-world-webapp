@@ -12,6 +12,8 @@ export const ALLOWED_ORIGINS = new Set([
   "https://iz-world-covenant-2027.web.app",
   "https://iz-world-calendar-2027.web.app",
   "https://tryagain-5d7c2.web.app",
+  "https://world.izzianity27.org",
+  "https://lab.izzianity27.org",
   "https://2298741867.github.io",
   "http://127.0.0.1:3000",
   "http://localhost:3000",

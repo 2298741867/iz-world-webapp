@@ -125,6 +125,23 @@ describe("Cloudflare Worker Gemini Proxy", () => {
     expect(body.error).toContain("Turnstile");
   });
 
+  it("allows live custom-domain origins used by world/lab deployments", async () => {
+    for (const origin of ["https://world.izzianity27.org", "https://lab.izzianity27.org"]) {
+      const req = new Request("https://proxy.example/api/gemini", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: origin,
+          "CF-Connecting-IP": "198.51.100.10",
+        },
+        body: JSON.stringify({ prompt: "Check Covenant sync" }),
+      });
+      const res = await worker.fetch(req, {});
+      expect(res.status).toBe(503);
+      expect(res.headers.get("Access-Control-Allow-Origin")).toBe(origin);
+    }
+  });
+
   it("allows federated-ai-rewards-covenant.ai.studio origin", async () => {
     const req = new Request("https://proxy.example/api/gemini", {
       method: "POST",
