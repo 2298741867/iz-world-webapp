@@ -287,17 +287,17 @@ export default function App() {
               </label>
 
               <label className="field">
-                9-Day Cycle Naming
+                Eight-Day Week Naming (0 iZ.day invisible 🫥)
                 <select value={cycleMode} onChange={(e) => setCycleMode(e.target.value as CycleMode)}>
-                  <option value="classic">Classic (iZ.day → Sunday → Holy Day)</option>
-                  <option value="invisible">Invisible Index 0 (Mon–Sun → Holy Day)</option>
-                  <option value="dual_holy">Dual Holy Days (Day 1–7 + Holy A/B)</option>
+                  <option value="classic">Classic (0 iZ.day invisible → Mon–Sat → Rest Day → Sunday Holy Day)</option>
+                  <option value="invisible">Invisible Index 0 (Mon–Sat → Rest Day → Sunday Holy Day)</option>
+                  <option value="dual_holy">Dual Holy (Rest Day Holy A + Sunday Holy Day B)</option>
                 </select>
               </label>
 
               <label className="field" style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingBottom: 8 }}>
                 <input type="checkbox" checked={continuous} onChange={(e) => setContinuous(e.target.checked)} />
-                Continuous 9-day cycle from 2027
+                Continuous eight-day week (0 invisible) from 2027
               </label>
 
               <button
@@ -360,7 +360,7 @@ export default function App() {
               </div>
             </div>
 
-            <h3>{month <= 11 ? `Month ${month} — 32-Day Grid (9-Day Week Cycle)` : "Pillar 9: The Horizon"}</h3>
+            <h3>{month <= 11 ? `Month ${month} — 32-Day Grid (Eight-Day Week + Invisible iZ.day)` : "Pillar 9: The Horizon"}</h3>
             <div className="calendar-grid">
               {periodDays.map((d) => (
                 <div
@@ -400,7 +400,7 @@ export default function App() {
             <div className="card">
               <h2>50-Year Target Day Analysis (2027 – 2076)</h2>
               <p className="muted" style={{ marginTop: 0 }}>
-                Tracks Holy Days (Indices 7 & 8) landing on the 27th vs iZ.days (Index 0) landing on the 28th across 5 decades.
+                Tracks Sunday Holy Days (Index 8) landing on the 27th vs iZ.days (Index 0) landing on the 28th across 5 decades.
               </p>
               <div className="grid-4" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
                 <div className="stat-box">
@@ -471,7 +471,7 @@ export default function App() {
                       </td>
                     </tr>
                     <tr>
-                      <td>Total Holy Days (Index 8)</td>
+                      <td>Total Sunday Holy Days (Index 8)</td>
                       <td>{millennium.totalHdStd.toLocaleString()}</td>
                       <td>{millennium.totalHdCust.toLocaleString()}</td>
                     </tr>
@@ -661,7 +661,7 @@ export default function App() {
           <div className="card">
             <h2>The 9-Day Circular Biological Clock</h2>
             <p className="muted" style={{ marginTop: 0 }}>
-              Click any node on the 9-day clock to inspect its corresponding zygote development stage (ported from Cells 62–63).
+              Click any node on the 9-stage biological clock to inspect its corresponding zygote development stage (ported from Cells 62–63). Pillar 9 stays visible here; the week itself is eight counted days (1–8) plus invisible iZ.day at 0. 🫥
             </p>
             <PolarBiologicalClock selected={selectedBio} onSelect={setSelectedBio} />
           </div>

@@ -223,7 +223,7 @@ export const GeminiPanel: React.FC<GeminiPanelProps> = ({ contextSummary, extern
         <button
           className="secondary"
           onClick={() =>
-            setPrompt("Explain the symbolic link between the 9-Day Circular Biological Clock (Fertilization to Implantation) and the iZ.WorlD week.")
+            setPrompt("Explain the symbolic link between the 9-stage Circular Biological Clock (Fertilization to Implantation, pillar 9 kept visible) and the iZ.WorlD eight-day week: day 0 iZ.day is invisible and not counted, counted days 1-8 are Monday-Saturday, Rest Day, and Sunday (Holy Day).")
           }
         >
           Explain 9-Day Bio Clock

@@ -7,43 +7,52 @@ export const CORE_DAYS = CORE_MONTHS * DAYS_PER_MONTH; // 352
 export const TROPICAL_YEAR_DAYS = 365.24219;
 export const FLAWLESS_LEAP_FRACTION = 0.96876; // 4 * 0.24219 = 23h 15m 0.86s
 
+// Eight-day week: day 0 (iZ.day) is invisible and not counted. The counted
+// week is days 1-8: Monday-Saturday, Rest Day, then Sunday (Holy Day).
+// Pillar 9 is kept and shown; it does not make this a nine-day week.
+export const WEEK_DAYS = 8;
+export const CYCLE_POSITIONS = WEEK_DAYS + 1; // counted 1-8 plus invisible 0
+export const INVISIBLE_IZ_DAY_INDEX = 0;
+export const REST_DAY_INDEX = 7;
+export const SUNDAY_HOLY_DAY_INDEX = 8;
+
 export type LeapRule = "gregorian" | "custom3y" | "custom6y" | "julian4y" | "flawless";
 
 export type CycleMode = "classic" | "invisible" | "dual_holy";
 
 export const CYCLE_LABELS: Record<CycleMode, string[]> = {
   classic: [
-    "iZ.day",
+    "iZ.day (invisible)",
     "Monday",
     "Tuesday",
     "Wednesday",
     "Thursday",
     "Friday",
     "Saturday",
-    "Sunday (Rest)",
-    "Holy Day",
+    "Rest Day",
+    "Sunday (Holy Day)",
   ],
   invisible: [
-    "[Invisible]",
+    "[Invisible iZ.day]",
     "Monday",
     "Tuesday",
     "Wednesday",
     "Thursday",
     "Friday",
     "Saturday",
-    "Sunday",
-    "Holy Day",
+    "Rest Day",
+    "Sunday (Holy Day)",
   ],
   dual_holy: [
-    "iZ.day (Day 1)",
-    "Day 2",
-    "Day 3",
-    "Day 4",
-    "Day 5",
-    "Day 6",
-    "Day 7",
-    "Holy Day A",
-    "Holy Day B",
+    "iZ.day (invisible)",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Rest Day (Holy A)",
+    "Sunday (Holy Day B)",
   ],
 };
 
@@ -63,7 +72,7 @@ export const BIOLOGICAL_CLOCK: BiologicalStage[] = [
     dayNumber: 1,
     dayName: "iZ.day",
     stageTitle: "Fertilization",
-    stageDetail: "Single Cell — Genesis of the 9-day cycle",
+    stageDetail: "Single Cell — Genesis of the 9-stage biological clock (pillar 9; the week is eight counted days plus invisible iZ.day)",
     phase: "Cleavage Phase",
     color: "#7c3aed",
   },
@@ -124,7 +133,7 @@ export const BIOLOGICAL_CLOCK: BiologicalStage[] = [
   {
     dayIndex: 7,
     dayNumber: 8,
-    dayName: "Sunday",
+    dayName: "Rest Day",
     stageTitle: "Adhesion",
     stageDetail: "Early Contact — Rest & alignment before anchoring",
     phase: "Implantation Phase",
@@ -133,9 +142,9 @@ export const BIOLOGICAL_CLOCK: BiologicalStage[] = [
   {
     dayIndex: 8,
     dayNumber: 9,
-    dayName: "Holy Day",
+    dayName: "Sunday (Holy Day)",
     stageTitle: "Implantation",
-    stageDetail: "Fully Anchored — Sacred completion of the 9-day cycle",
+    stageDetail: "Fully Anchored — Sacred completion of the 9-stage biological clock",
     phase: "Implantation Phase",
     color: "#e11d48",
   },
@@ -198,11 +207,11 @@ export function getYearStartWeekdayIndex(targetYear: number, rule: LeapRule, bas
   let idx = 0;
   if (targetYear > baseYear) {
     for (let y = baseYear; y < targetYear; y++) {
-      idx = (idx + getIntegerYearDays(y, rule)) % 9;
+      idx = (idx + getIntegerYearDays(y, rule)) % CYCLE_POSITIONS;
     }
   } else {
     for (let y = baseYear - 1; y >= targetYear; y--) {
-      idx = (((idx - getIntegerYearDays(y, rule)) % 9) + 9) % 9;
+      idx = (((idx - getIntegerYearDays(y, rule)) % CYCLE_POSITIONS) + CYCLE_POSITIONS) % CYCLE_POSITIONS;
     }
   }
   return idx;
@@ -223,7 +232,7 @@ export function generateYearSchedule(
 
   for (let m = 1; m <= CORE_MONTHS; m++) {
     for (let d = 1; d <= DAYS_PER_MONTH; d++) {
-      const isHoly = cycleMode === "dual_holy" ? current === 7 || current === 8 : current === 8;
+      const isHoly = cycleMode === "dual_holy" ? current === REST_DAY_INDEX || current === SUNDAY_HOLY_DAY_INDEX : current === SUNDAY_HOLY_DAY_INDEX;
       const isIz = current === 0;
       const milestones: string[] = [];
       if (d === 27) milestones.push("27th Transition");
@@ -240,13 +249,13 @@ export function generateYearSchedule(
         isIzDay: isIz,
         milestone: milestones.join(" · "),
       });
-      current = (current + 1) % 9;
+      current = (current + 1) % CYCLE_POSITIONS;
       globalDay++;
     }
   }
 
   for (let h = 1; h <= horizonDays; h++) {
-    const isHoly = cycleMode === "dual_holy" ? current === 7 || current === 8 : current === 8;
+    const isHoly = cycleMode === "dual_holy" ? current === REST_DAY_INDEX || current === SUNDAY_HOLY_DAY_INDEX : current === SUNDAY_HOLY_DAY_INDEX;
     const isIz = current === 0;
     const milestone =
       rule === "flawless" && leap && h === 14
@@ -267,7 +276,7 @@ export function generateYearSchedule(
       isIzDay: isIz,
       milestone,
     });
-    current = (current + 1) % 9;
+    current = (current + 1) % CYCLE_POSITIONS;
     globalDay++;
   }
 
@@ -313,14 +322,14 @@ export function runFiftyYearAnalysis(startYear = 2027, count = 50) {
     let iz28 = 0;
     for (let m = 1; m <= CORE_MONTHS; m++) {
       for (let d = 1; d <= DAYS_PER_MONTH; d++) {
-        if (d === 27 && (wd === 7 || wd === 8)) hd27++;
+        if (d === 27 && wd === SUNDAY_HOLY_DAY_INDEX) hd27++;
         if (d === 28 && wd === 0) iz28++;
-        wd = (wd + 1) % 9;
+        wd = (wd + 1) % CYCLE_POSITIONS;
       }
     }
     const horizon = leap ? 14 : 13;
     for (let h = 0; h < horizon; h++) {
-      wd = (wd + 1) % 9;
+      wd = (wd + 1) % CYCLE_POSITIONS;
     }
     rows.push({ year: y, holyDaysOn27th: hd27, izDaysOn28th: iz28 });
   }
@@ -388,8 +397,8 @@ export interface MillenniumYearRow {
 export function runMillenniumSimulation(startYear = 2027, years = 1000) {
   const stdRows: MillenniumYearRow[] = [];
   const custRows: MillenniumYearRow[] = [];
-  const weekdayStd = Array(9).fill(0);
-  const weekdayCust = Array(9).fill(0);
+  const weekdayStd = Array(CYCLE_POSITIONS).fill(0);
+  const weekdayCust = Array(CYCLE_POSITIONS).fill(0);
 
   let wdStd = 0;
   let wdCust = 0;
@@ -400,9 +409,9 @@ export function runMillenniumSimulation(startYear = 2027, years = 1000) {
     let izStd = 0;
     for (let i = 0; i < daysStd; i++) {
       weekdayStd[wdStd]++;
-      if (wdStd === 8) hdStd++;
+      if (wdStd === SUNDAY_HOLY_DAY_INDEX) hdStd++;
       else if (wdStd === 0) izStd++;
-      wdStd = (wdStd + 1) % 9;
+      wdStd = (wdStd + 1) % CYCLE_POSITIONS;
     }
     stdRows.push({ year: y, totalDays: daysStd, holyDays: hdStd, izDays: izStd, diff: hdStd - izStd });
 
@@ -411,9 +420,9 @@ export function runMillenniumSimulation(startYear = 2027, years = 1000) {
     let izCust = 0;
     for (let i = 0; i < daysCust; i++) {
       weekdayCust[wdCust]++;
-      if (wdCust === 8) hdCust++;
+      if (wdCust === SUNDAY_HOLY_DAY_INDEX) hdCust++;
       else if (wdCust === 0) izCust++;
-      wdCust = (wdCust + 1) % 9;
+      wdCust = (wdCust + 1) % CYCLE_POSITIONS;
     }
     custRows.push({ year: y, totalDays: daysCust, holyDays: hdCust, izDays: izCust, diff: hdCust - izCust });
   }

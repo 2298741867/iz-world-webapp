@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   CORE_DAYS,
+  CYCLE_LABELS,
+  CYCLE_POSITIONS,
+  WEEK_DAYS,
   FLAWLESS_LEAP_FRACTION,
   TROPICAL_YEAR_DAYS,
   generateYearSchedule,
@@ -34,6 +37,29 @@ describe("iZ.WorlD calendarEngine", () => {
     expect(leap.length).toBe(366);
     expect(std.filter((d) => d.monthIndex === 12).length).toBe(13);
     expect(leap.filter((d) => d.monthIndex === 12).length).toBe(14);
+  });
+
+  it("uses an eight-day week with invisible iZ.day at 0 and keeps pillar 9", () => {
+    expect(WEEK_DAYS).toBe(8);
+    expect(CYCLE_POSITIONS).toBe(9); // 8 counted days plus invisible day 0
+    expect(CYCLE_LABELS.classic).toEqual([
+      "iZ.day (invisible)",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Rest Day",
+      "Sunday (Holy Day)",
+    ]);
+    const std = generateYearSchedule(2027, "gregorian", "classic", false);
+    expect(std.slice(0, 9).map((d) => d.weekDayIndex)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(std[7].weekDayName).toBe("Rest Day");
+    expect(std[7].isHolyDay).toBe(false);
+    expect(std[8].weekDayName).toBe("Sunday (Holy Day)");
+    expect(std[8].isHolyDay).toBe(true);
+    expect(std.filter((d) => d.period === "Pillar 9: The Horizon")).toHaveLength(13);
   });
 
   it("breaks down the flawless leap fraction into hours, minutes, and seconds", () => {
