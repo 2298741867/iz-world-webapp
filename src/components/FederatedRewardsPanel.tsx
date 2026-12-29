@@ -9,6 +9,8 @@ import {
   settleFederatedRound,
 } from "../federatedRewardsEngine";
 
+import { UTCWidget } from "./UTCWidget";
+
 interface FederatedRewardsPanelProps {
   onAskGemini?: (prompt: string) => void;
 }
@@ -134,6 +136,8 @@ export const FederatedRewardsPanel: React.FC<FederatedRewardsPanelProps> = ({ on
           </div>
         </div>
       </div>
+
+      <UTCWidget />
 
       <div className="card">
         <h2>Submit Federated Contribution (Round #{roundId})</h2>
